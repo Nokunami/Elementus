@@ -14,22 +14,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static net.nokunami.elementus.ElementusModCheck.shieldExp;
 
-@Mixin(Player.class)
-public abstract class PlayerMixin extends LivingEntity {
+//@Mixin(Player.class)
+//public abstract class PlayerMixin extends LivingEntity {
+//
+//    protected PlayerMixin(EntityType<? extends LivingEntity> pEntityType, Level pLevel) { super(pEntityType, pLevel); }
 
-    protected PlayerMixin(EntityType<? extends LivingEntity> pEntityType, Level pLevel) { super(pEntityType, pLevel); }
-
-    @Inject(method = "disableShield", at = @At("HEAD"), cancellable = true)
-    public void E$disableShields(boolean pBecauseOfAxe, CallbackInfo ci) {
-        Entity entity = this;
-        if (this.getUseItem().getItem() instanceof ChargeBladeItem) {
-            ci.cancel();
-        }
-        if (!shieldExp) {
-            if (getUseItem().getItem() instanceof EShieldItem shieldItem) {
-                ci.cancel();
-                shieldItem.applyCustomCooldown((Player) entity, getUseItem());
-            }
-        }
-    }
-}
+//    @Inject(method = "disableShield", at = @At("HEAD"), cancellable = true)
+//    public void E$disableShields(boolean pBecauseOfAxe, CallbackInfo ci) {
+//        Entity entity = this;
+//        if (this.getUseItem().getItem() instanceof ChargeBladeItem) {
+//            ci.cancel();
+//        }
+//        if (!shieldExp) {
+//            if (getUseItem().getItem() instanceof EShieldItem shieldItem) {
+//                ci.cancel();
+//                shieldItem.applyCustomCooldown((Player) entity, getUseItem());
+//            }
+//        }
+//    }
+//}

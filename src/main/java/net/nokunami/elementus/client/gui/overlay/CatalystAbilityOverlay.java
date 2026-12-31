@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.nokunami.elementus.client.AbilityDataClient;
+import net.nokunami.elementus.client.NewAbilityDataClient;
 import net.nokunami.elementus.common.catalystCore.ability.PassiveAbility;
 import net.nokunami.elementus.config.EConfig;
 
@@ -29,16 +30,10 @@ public class CatalystAbilityOverlay implements IGuiOverlay {
     public void render(ForgeGui fGui, GuiGraphics guiG, float partialTick, int screenWidth, int screenHeight) {
         Player player = Minecraft.getInstance().player;
         if (player != null) {
-
-//            int selection = AbilityDataClient.getSelected();
-            var abilities = AbilityDataClient.getAbilityStorage().getAbilitiesInStorage();
+            var abilities = NewAbilityDataClient.getStorage().getListToShow();
             var list = abilities.size();
             if (!abilities.isEmpty()) {
-//                guiG.drawCenteredString(fGui.getFont(), READ_TO_CAST_TEXT, x, y + 36, TEXT_COLOR);
                 renderAbilitySlots(list, screenWidth, screenHeight, fGui, guiG);
-//                selection = Mth.clamp(selection, 0, list - 1);
-//                if (!(abilities.get(selection).getAbility() instanceof PassiveAbility))
-//                    renderSlotFrame(selection, list, screenWidth, screenHeight, fGui, guiG);
                 renderSlotCharge(list, screenWidth, screenHeight, fGui, guiG);
             }
         }
@@ -46,7 +41,9 @@ public class CatalystAbilityOverlay implements IGuiOverlay {
 
     public void renderAbilitySlots(int amount, int screenWidth, int screenHeight, ForgeGui fGui, GuiGraphics guiG) {
         for (int index = 0; index < amount; index++) {
-            var abilities = AbilityDataClient.getAbilityStorage().getAbilitiesInStorage();
+//            var abilities = AbilityDataClient.getAbilityStorageNew().abilitiesInStorage();
+//            var ability = abilities.get(index);
+            var abilities = NewAbilityDataClient.getStorage().getListToShow();
             var ability = abilities.get(index);
             int frameSize = 22;
             int iconSize = 16;
@@ -57,18 +54,19 @@ public class CatalystAbilityOverlay implements IGuiOverlay {
             int iconY = posY(screenHeight, iconSize, amount) + ySlotPosMargin(amount, index);
 
             if (ability != null) {
-                ResourceLocation icon = ability.getAbility().abilityIcon() != null ? ability.getAbility().abilityIcon() : MISSING_ICON;
+//                ResourceLocation icon = ability.getAbility().abilityIcon() != null ? ability.getAbility().abilityIcon() : MISSING_ICON;
+                ResourceLocation icon = ability.abilityIcon() != null ? ability.abilityIcon() : MISSING_ICON;
                 guiG.blit(ABILITY_FRAME, slotX, slotY, 0, 0, frameSize, frameSize, frameSize, frameSize);
-//                var cyclingFrame = new CyclingTexture(frameSize, frameSize);
-//                cyclingFrame.tick();
                 guiG.blit(icon, iconX, iconY, 0, 0, iconSize, iconSize, iconSize, iconSize);
 
-                float f = AbilityDataClient.getCooldownPercent(ability.getAbility());
+//                float f = AbilityDataClient.getCooldownPercent(ability.getAbility());
+                float f = NewAbilityDataClient.getCooldowns().getCooldownPercent(ability);
                 int percent = (int) (iconSize * f + 1f);
                 if (f > 0) guiG.blit(MISSING_ICON, iconX, iconY, 0, 0, iconSize, percent, iconSize, iconSize);
 
-                if (!(ability.getAbility() instanceof PassiveAbility) && ability.isSelected())
-                    renderSlotFrame(index, amount, screenWidth, screenHeight, fGui, guiG);
+//                if (!(ability.getAbility() instanceof PassiveAbility) && ability.isSelected())
+//                if (!(ability instanceof PassiveAbility) && ability.isSelected())
+//                    renderSlotFrame(index, amount, screenWidth, screenHeight, fGui, guiG);
             }
         }
     }
@@ -96,9 +94,12 @@ public class CatalystAbilityOverlay implements IGuiOverlay {
 
     public void renderSlotCharge(int amount, int screenWidth, int screenHeight, ForgeGui fGui, GuiGraphics guiG) {
         for (int index = 0; index < amount; index++) {
-            var abilities = AbilityDataClient.getAbilityStorage().getAbilitiesInStorage();
-            var ability = abilities.get(index).getAbility();
-            int charge = AbilityDataClient.getCooldowns().getCharge(ability)/* - ability.getCharges()*/;
+//            var abilities = AbilityDataClient.getAbilityStorage().getAbilitiesInStorage();
+//            var abilities = AbilityDataClient.getAbilityStorageNew().abilitiesInStorage();
+            var abilities = NewAbilityDataClient.getStorage().getListToShow();
+//            var ability = abilities.get(index).getAbility();
+            var ability = abilities.get(index);
+            int charge = AbilityDataClient.getCooldowns().getCharge(ability);
             if (charge > 0) {
                 int iconSize = 16;
                 int iconX = posX(screenWidth, iconSize, amount) + xSlotPosMargin(amount, index);

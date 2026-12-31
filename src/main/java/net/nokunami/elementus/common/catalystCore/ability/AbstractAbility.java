@@ -1,12 +1,14 @@
 package net.nokunami.elementus.common.catalystCore.ability;
 
 import net.minecraft.Util;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.capability.abilityData.CooldownData;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.common.registry.ERegistries;
 
 import java.util.ArrayList;
@@ -51,8 +53,8 @@ public abstract class AbstractAbility {
     public final boolean castOnTick(int tick) { return tick >= Math.max(getPreCast() - 1, 0); }
 
     public boolean isReadyToCast(LivingEntity entity) {
-        AbilityData data = AbilityData.instance(entity);
-        return !data.isOnCooldown(this);
+        var data = NewAbilityData.instance(entity);
+        return data.getCooldowns().isOnCooldown(this);
     }
 
     /**
@@ -64,7 +66,7 @@ public abstract class AbstractAbility {
      */
     public void onCastTick(LivingEntity entity, Level level) { }
 
-    public boolean castAbility(LivingEntity entity, Level level, AbilityData data) { return false; }
+    public boolean castAbility(LivingEntity entity, Level level, NewAbilityData data) { return false; }
 
     /**
      * Fires at the start of a cast.<br>
@@ -73,7 +75,7 @@ public abstract class AbstractAbility {
      * @param level level
      * @param data entity's ability data
      */
-    public void onCastStart(LivingEntity entity, Level level, AbilityData data) { }
+    public void onCastStart(LivingEntity entity, Level level, NewAbilityData data) { }
 
     /**
      * Fires at the end of a cast.<br>
@@ -82,7 +84,7 @@ public abstract class AbstractAbility {
      * @param level level
      * @param data entity's ability data
      */
-    public void onCastStop(LivingEntity entity, Level level, AbilityData data) { }
+    public void onCastStop(LivingEntity entity, Level level, NewAbilityData data) { }
 
     public void saveAdditionalData(AbilityData ca) { }
     public void loadAdditionalData(AbilityData ca) { }
@@ -99,6 +101,15 @@ public abstract class AbstractAbility {
         return !(this instanceof PassiveAbility) || data.isOnCooldown(this);
     }
 
+    public CompoundTag saveAsTag() {
+        var tag = new CompoundTag();
+        tag.putString("AbilityId", getAsString());
+        return tag;
+    }
+    public static AbstractAbility load(CompoundTag tag) {
+        return ERegistries.getAbility(tag.getString("AbilityId"));
+    }
+
     public static class AbilityProperties {
         CastType castType = CastType.CONSTANT;
         boolean onRelease = false;
@@ -106,6 +117,7 @@ public abstract class AbstractAbility {
         int preCastDuration;
         int castDuration;
         int charge;
+        boolean shouldTriggerGroupCooldown = true;
 
         public AbilityProperties(int cooldownTicks) { cooldown = cooldownTicks; }
 
@@ -117,6 +129,7 @@ public abstract class AbstractAbility {
         public int getPreCastDuration() { return preCastDuration; }
         public int getCastDuration() { return castDuration; }
         public int getCharges() { return charge; }
+        public boolean triggersGroupCooldown() { return shouldTriggerGroupCooldown; }
 
         public AbilityProperties setCooldown(int i) { cooldown = i; return this; }
         public AbilityProperties setCastType(CastType type) { castType = type; return this; }
@@ -124,5 +137,6 @@ public abstract class AbstractAbility {
         public AbilityProperties setPreCastDuration(int i) { preCastDuration = i; return this; }
         public AbilityProperties setCastDuration(int i) { castDuration = i; return this; }
         public AbilityProperties setCharges(int i) { charge = i; return this; }
+        public AbilityProperties setTriggerGroupCooldown(boolean b) { shouldTriggerGroupCooldown = b; return this; }
     }
 }

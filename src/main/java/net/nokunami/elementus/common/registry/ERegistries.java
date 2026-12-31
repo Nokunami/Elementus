@@ -86,7 +86,6 @@ public class ERegistries {
         public CatalystCore getCore() { return getCatalystCore(getCoreStack()); }
         public CatalystCore getCoreFromString(String s) {
             var id = catalystCores().getEntries();
-//            var stream1 = id.stream().filter(c -> c.getValue().getDescriptionId().equals(s)).findAny();
             var stream1 = id.stream().filter(c -> c.getKey().location().toString().equals(s)).findAny();
             if (stream1.isPresent()) {
                 return stream1.get().getValue();
@@ -103,13 +102,7 @@ public class ERegistries {
             return hasCore() ? getCore().getAttributes(slot, stack).get() : CatalystArmorAttributes.baseAttributes().build();
         }
 
-//        public List<PassiveAbility> getPassiveAbilities() { return getCore().getPassiveAbilities(); }
-//        public List<AbstractAbility> getActiveAbilities() { return getCore().getActiveAbilities(); }
         public List<AbstractAbility> getAbilities() { return getCore().getAbilities(); }
-
-//        public void hurtEvent(LivingHurtEvent event) { getCore().onHurt(entity, entity.level(), event); }
-//        public void damageEvent(LivingDamageEvent event) { getCore().onDamage(entity, entity.level(), event); }
-//        public void deathEvent(LivingDeathEvent event) { getCore().onDeath(entity, entity.level(), event); }
 
         public void onCoreEquip(LivingEntity entity) {
             if (entity instanceof Player player)

@@ -1,5 +1,6 @@
 package net.nokunami.elementus;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,6 +25,8 @@ public class CommonProxy {
     public Object getArmorCatalystRenderProperties() { return null; }
 
     public Object getArmorCatalystTrimRenderProperties() { return null; }
+
+    public Player player() { return null; }
 
     @SubscribeEvent
     public static void attributeCreationEvent(EntityAttributeCreationEvent event) {

@@ -314,15 +314,11 @@ public class CatalystItemUtil {
     }
 
     public static int insertStack(ItemStack chestplate, ItemStack insertStack, Player player) {
-//        if (!insertStack.isEmpty() && (CatalystCore.filter(insertStack) && getEquippedCore(chestplate).isEmpty() || insertStack.is(EItemTags.CATALYST_ELYTRA) && !hasElytra(chestplate))) {
         if (!insertStack.isEmpty() && (canEquipCore(chestplate, insertStack) || canEquipElytra(chestplate, insertStack))) {
             if (!insertStack.is(CatalystTags.CATALYST_ELYTRA)) setCoreInstance(chestplate, insertStack);
             CompoundTag compoundtag = chestplate.getOrCreateTag();
-//            int maxSize = 2;
             if (!compoundtag.contains("CatalystItems")) compoundtag.put("CatalystItems", new ListTag());
 
-//            int contentWeight = getContentAmount(chestplate);
-//            int weight = getWeight(insertStack);
             int k = Math.min(insertStack.getCount(), 1);
             if (k == 0) {
                 return 0;

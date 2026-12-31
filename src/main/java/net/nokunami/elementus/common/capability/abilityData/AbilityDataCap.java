@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.capabilities.*;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,17 +16,15 @@ import static net.nokunami.elementus.Elementus.modLoc;
 
 public class AbilityDataCap implements ICapabilityProvider, ICapabilitySerializable<CompoundTag> {
     public static ResourceLocation ID = modLoc("catalyst_ability");
-    public static Capability<AbilityData> CAP = CapabilityManager.get(new CapabilityToken<>() { });
-    private AbilityData abilityData = null;
-    private final LazyOptional<AbilityData> opt = LazyOptional.of(this::create);
+    public static Capability<NewAbilityData> CAP = CapabilityManager.get(new CapabilityToken<>() { });
+    private NewAbilityData abilityData = null;
+    private final LazyOptional<NewAbilityData> opt = LazyOptional.of(this::create);
     private final LivingEntity livingEntity;
 
-    public AbilityDataCap(LivingEntity living) {
-        livingEntity = living;
-    }
+    public AbilityDataCap(LivingEntity living) { livingEntity = living; }
 
-    private AbilityData create() {
-        return abilityData == null ? abilityData = new AbilityData(livingEntity) : abilityData;
+    private NewAbilityData create() {
+        return abilityData == null ? abilityData = new NewAbilityData(livingEntity) : abilityData;
     }
 
     @Override

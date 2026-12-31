@@ -1,9 +1,10 @@
 package net.nokunami.elementus.client;
 
 import net.nokunami.elementus.common.capability.abilityData.AbilityData;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.AbilityGroup;
 import net.nokunami.elementus.common.capability.abilityData.CooldownData;
-import net.nokunami.elementus.common.catalystCore.ability.AbilityStorage;
 import net.nokunami.elementus.common.catalystCore.ability.AbilityStorageInstance;
+import net.nokunami.elementus.common.catalystCore.ability.AbilityStorageNew;
 import net.nokunami.elementus.common.catalystCore.ability.AbstractAbility;
 
 import java.util.List;
@@ -30,11 +31,19 @@ public class AbilityDataClient {
     public static int getCastTick() { return ABILITY_DATA.getCastTick(); }
     public static void setCastTick(int i) { ABILITY_DATA.setCastTick(i); }
 
-    public static AbilityStorage getAbilityStorage() { return ABILITY_DATA.getAbilityStorage(); }
+//    public static AbilityStorage getAbilityStorage() { return ABILITY_DATA.getAbilityStorage(); }
+    public static AbilityStorageNew getAbilityStorageNew() { return ABILITY_DATA.getAbilityStorageNew(); }
 
     public static void addAbilities(List<AbilityStorageInstance> list) {
-        getAbilityStorage().getAbilitiesInStorage().clear();
-        getAbilityStorage().addAbilities(list);
+//        getAbilityStorage().getAbilitiesInStorage().clear();
+//        getAbilityStorage().addAbilities(list);
+        getAbilityStorageNew().clear();
+        getAbilityStorageNew().addAbilityInstances(list);
+    }
+    public static void addAbilities(List<AbilityStorageInstance> instances, List<AbilityGroup> groups) {
+        getAbilityStorageNew().clear();
+//        getAbilityStorageNew().addGroups(groups);
+        getAbilityStorageNew().addAbilityInstances(instances);
     }
 
     public static float getCooldownPercent(AbstractAbility ability) {

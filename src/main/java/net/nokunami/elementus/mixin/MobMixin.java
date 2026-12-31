@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Mob.class)
-public abstract class MobMixin {
+//@Mixin(Mob.class)
+//public abstract class MobMixin {
 
-    @Inject(at = @At("HEAD"), method = ("maybeDisableShield"), cancellable = true)
-    private void E$maybeDisableShield(Player player, ItemStack attackerAxe, ItemStack defendantShield, CallbackInfo ci) {
-        if (defendantShield.getItem() instanceof ChargeBladeItem) {
-            ci.cancel();
-        }
-    }
-}
+//    @Inject(at = @At("HEAD"), method = ("maybeDisableShield"), cancellable = true)
+//    private void E$maybeDisableShield(Player player, ItemStack attackerAxe, ItemStack defendantShield, CallbackInfo ci) {
+//        if (defendantShield.getItem() instanceof ChargeBladeItem) {
+//            ci.cancel();
+//        }
+//    }
+//}

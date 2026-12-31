@@ -1,5 +1,9 @@
 package net.nokunami.elementus.common.capability.abilityData;
 
+import net.minecraft.network.FriendlyByteBuf;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityInstance;
+import net.nokunami.elementus.common.registry.ERegistries;
+
 public class AbilityCooldown {
     private int totalTicks;
     private int ticks;
@@ -40,4 +44,19 @@ public class AbilityCooldown {
     }
 
     public float getCooldownPercent() { return ticks == 0 ? 0 : ticks / (float) totalTicks; }
+
+    public static AbilityCooldown fromNetwork(FriendlyByteBuf buf) { return new AbilityCooldown(buf); }
+    private AbilityCooldown(FriendlyByteBuf buf) {
+        totalTicks = buf.readInt();
+        ticks = buf.readInt();
+        charge = buf.readInt();
+        chargeAmount = buf.readInt();
+    }
+
+    public static void toNetwork(FriendlyByteBuf buf, AbilityCooldown instance) {
+        buf.writeInt(instance.totalTicks);
+        buf.writeInt(instance.ticks);
+        buf.writeInt(instance.charge);
+        buf.writeInt(instance.chargeAmount);
+    }
 }

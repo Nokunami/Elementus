@@ -8,7 +8,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.nokunami.elementus.common.catalystCore.ability.CooldownReason;
 import net.nokunami.elementus.common.catalystCore.ability.PassiveAbility;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.common.network.ENet;
 import net.nokunami.elementus.common.network.client.CatalystItemDisplayS2CPacket;
 import net.nokunami.elementus.config.CatalystArmorConfig;
@@ -47,5 +49,5 @@ public class TotemOfUndyingPassiveAbility extends PassiveAbility {
         }
     }
 
-    @Override public boolean applyCooldownOnDeath(LivingEntity entity) { return true; }
+    @Override public boolean applyCooldown(NewAbilityData data, CooldownReason reason) { return reason.equals(CooldownReason.DEATH); }
 }

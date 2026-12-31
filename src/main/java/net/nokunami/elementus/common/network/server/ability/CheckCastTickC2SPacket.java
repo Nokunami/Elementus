@@ -19,10 +19,10 @@ public class CheckCastTickC2SPacket {
         ctx.get().enqueueWork(() -> {
             var player = ctx.get().getSender();
             if (player != null) {
-                var ca = AbilityData.instance(player);
-                if (ca.getCastTick() != tick) {
-                    ENet.sendTo(player, new SyncCastTickS2CPacket(ca.getCastTick()));
-                }
+//                var ca = AbilityData.instance(player);
+//                if (ca.getCastTick() != tick) {
+//                    ENet.sendTo(player, new SyncCastTickS2CPacket(ca.getCastTick()));
+//                }
             }
         });
         ctx.get().setPacketHandled(true);

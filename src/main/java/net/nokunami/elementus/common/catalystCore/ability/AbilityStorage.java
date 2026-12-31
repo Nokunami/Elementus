@@ -39,7 +39,7 @@ public class AbilityStorage {
                     .shouldAddToGui(gui);
             getAbilitiesInStorage().add(inst);
         }
-        cooldowns.putPassivesOnList(this);
+//        cooldowns.putPassivesOnList(this);
     }
 
     public void addAbilities(List<AbilityStorageInstance> abilities) { getAbilitiesInStorage().addAll(abilities); }
@@ -80,52 +80,52 @@ public class AbilityStorage {
 
     public void onHurt(LivingHurtEvent event) {
         var entity = event.getEntity();
-        var data = AbilityData.instance(entity);
+//        var data = AbilityData.instance(entity);
         for (PassiveAbility ability : passives()) {
-            if (!data.isOnCooldown(ability)) {
-                ability.onHurtEvent(event);
-                if (ability.applyCooldownOnHurt(entity))
-                    data.addCooldown(ability);
-            }
+//            if (!data.isOnCooldown(ability)) {
+//                ability.onHurtEvent(event);
+//                if (ability.applyCooldownOnHurt(entity))
+//                    data.addCooldown(ability);
+//            }
         }
     }
 
     public void onDamage(LivingDamageEvent event) {
         var entity = event.getEntity();
-        var data = AbilityData.instance(entity);
+//        var data = AbilityData.instance(entity);
         for (PassiveAbility ability : passives()) {
-            if (!data.isOnCooldown(ability)) {
-                ability.onDamageEvent(event);
-                if (ability.applyCooldownOnDamage(entity))
-                    data.addCooldown(ability);
-            }
+//            if (!data.isOnCooldown(ability)) {
+//                ability.onDamageEvent(event);
+//                if (ability.applyCooldownOnDamage(entity))
+//                    data.addCooldown(ability);
+//            }
         }
     }
 
     public void onDeath(LivingDeathEvent event) {
         var entity = event.getEntity();
-        var data = AbilityData.instance(entity);
+//        var data = AbilityData.instance(entity);
         for (PassiveAbility ability : passives()) {
-            if (!data.isOnCooldown(ability)) {
-                ability.onDeathEvent(event);
-                if (ability.applyCooldownOnDeath(entity))
-                    data.addCooldown(ability);
-            }
+//            if (!data.isOnCooldown(ability)) {
+//                ability.onDeathEvent(event);
+//                if (ability.applyCooldownOnDeath(entity))
+//                    data.addCooldown(ability);
+//            }
         }
     }
 
     public void onEffect(MobEffectEvent event) {
         var entity = event.getEntity();
-        var data = AbilityData.instance(entity);
-        for (PassiveAbility ability : passives())
-            if (!data.isOnCooldown(ability)) ability.onEffect(event);
+//        var data = AbilityData.instance(entity);
+//        for (PassiveAbility ability : passives())
+//            if (!data.isOnCooldown(ability)) ability.onEffect(event);
     }
 
     public void tickPassives(LivingEntity entity, Level level) {
-        var data = AbilityData.instance(entity);
+//        var data = AbilityData.instance(entity);
         for (AbstractAbility ability : passives()) {
-            if (!data.isOnCooldown(ability))
-                ability.onCastTick(entity, level);
+//            if (!data.isOnCooldown(ability))
+//                ability.onCastTick(entity, level);
         }
     }
 

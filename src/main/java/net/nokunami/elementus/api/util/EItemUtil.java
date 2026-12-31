@@ -180,4 +180,8 @@ public class EItemUtil {
     public static boolean chargeStacking(ItemStack stack) {
         return enchantedWith(stack, CHARGE_STACKING);
     }
+
+    public static boolean stackNotInvalid(ItemStack stack) {
+        return stack != null && !stack.isEmpty();
+    }
 }

@@ -2,17 +2,23 @@ package net.nokunami.elementus.common.catalystCore.ability;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.living.*;
 import net.nokunami.elementus.Elementus;
 import net.nokunami.elementus.api.IAbilitySupplier;
 import net.nokunami.elementus.common.capability.abilityData.AbilityData;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.AbilityGroup;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityInstance;
 import net.nokunami.elementus.common.network.ENet;
 import net.nokunami.elementus.common.network.client.ability.AbilityListSyncS2CPacket;
+import net.nokunami.elementus.common.network.client.ability.SyncAbilitySelectionS2CPacket;
 import net.nokunami.elementus.common.registry.EGameRules;
 
 import java.util.ArrayList;
@@ -20,57 +26,66 @@ import java.util.List;
 import java.util.UUID;
 
 import static net.nokunami.elementus.api.util.AttributeUtil.attributeUtil;
-import static net.nokunami.elementus.common.registry.ERegistries.CatalystCoreHelper.CatalystCoreUtil;
 
 public class AbilityManager {
     public static final UUID castMoveSpeedUUID = UUID.fromString("e644db8d-dedb-45e5-b153-c63dc482dd65");
     public static final AttributeModifier CASTING_MOVEMENT_SPEED = new AttributeModifier(castMoveSpeedUUID, "Casting Speed Movement", -0.3D, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
-    public static void onKeyPress(ServerPlayer player) {
-        var data = AbilityData.instance(player);
-        var level = player.level();
+    private static NewAbilityData abilityData(LivingEntity entity) { return NewAbilityData.instance(entity); }
 
-        data.setCastKeyDown(true);
-        if (EGameRules.isDebugModeOn(level))
+    public static void onKeyPress(ServerPlayer player) {
+//        var data = AbilityData.instance(player);
+//        var level = player.level();
+//
+//        data.setCastKeyDown(true);
+//        if (EGameRules.isDebugModeOn(level))
 //            player.sendSystemMessage(Component.literal("Cast Start"));
-            logStartCast();
-        if (data.getAbilityStorage().isEmpty()) {
-            if (data.isCastTicking()) data.setCastTicking(false);
-            return;
-        }
-        data.onCastStart();
+//            logStartCast();
+//        if (data.getAbilityStorage().isEmpty()) {
+//        if (data.getAbilityStorageNew().isEmpty()) {
+//            if (data.isCastTicking()) data.setCastTicking(false);
+//            return;
+//        }
+//        data.onCastStart();
+        var data = abilityData(player);
+        var cast = data.getCastManager();
+        data.onStartCast();
     }
 
     public static void onKeyRelease(ServerPlayer player) {
-        var data = AbilityData.instance(player);
-        var level = player.level();
-
-        data.setCastKeyDown(false);
-        if (EGameRules.isDebugModeOn(level))
-//            player.sendSystemMessage(Component.literal("Cast Stop"));
-            logStopCast();
-        if (data.getAbilityStorage().isEmpty()) {
-            if (data.isCastTicking()) data.setCastTicking(false);
-            return;
-        }
-        data.onCastStop();
+//        var data = AbilityData.instance(player);
+//        var level = player.level();
+//
+//        data.setCastKeyDown(false);
+//        if (EGameRules.isDebugModeOn(level))
+////            player.sendSystemMessage(Component.literal("Cast Stop"));
+//            logStopCast();
+////        if (data.getAbilityStorage().isEmpty()) {
+//        if (data.getAbilityStorageNew().isEmpty()) {
+//            if (data.isCastTicking()) data.setCastTicking(false);
+//            return;
+//        }
+//        data.onCastStop();
+        var data = abilityData(player);
+        var cast = data.getCastManager();
+        data.onStopCast();
     }
 
     public static void onCancel(ServerPlayer player) {
-        var data = AbilityData.instance(player);
-        var level = player.level();
-
-        if (data.isCastKeyDown()) {
-            data.setCastKeyDown(false);
-            if (data.isCastTicking()) data.setCastTicking(false);
-            if (data.getAbilityStorage().isEmpty()) {
-                return;
-            }
-            data.onCastStop();
-            if (EGameRules.isDebugModeOn(level))
-//                player.sendSystemMessage(Component.literal("Cast Canceled"));
-                logCancelCast();
-        }
+//        var data = AbilityData.instance(player);
+//        var level = player.level();
+//
+//        if (data.isCastKeyDown()) {
+//            data.setCastKeyDown(false);
+//            if (data.isCastTicking()) data.setCastTicking(false);
+////            if (data.getAbilityStorage().isEmpty()) {
+//            if (data.getAbilityStorageNew().isEmpty()) return;
+//
+//            data.onCastStop();
+//            if (EGameRules.isDebugModeOn(level))
+////                player.sendSystemMessage(Component.literal("Cast Canceled"));
+//                logCancelCast();
+//        }
     }
 
     public static void onServerCastStart(AbilityData data, Level level) {
@@ -110,10 +125,10 @@ public class AbilityManager {
     }
 
     public static void onServerCastStop(ServerPlayer player) {
-        var data = AbilityData.instance(player);
-        var level = player.level();
-        var ability = data.getStoredAbility();
-        boolean shouldAddCooldown = false;
+//        var data = AbilityData.instance(player);
+//        var level = player.level();
+//        var ability = data.getStoredAbility();
+//        boolean shouldAddCooldown = false;
 
 //        data.setCastKeyDown(false);
 //        if (EGameRules.isDebugModeOn(level)) player.sendSystemMessage(Component.literal("cancel test"));
@@ -144,9 +159,9 @@ public class AbilityManager {
     public static void sync(LivingEntity entity, Level level) {
         if (level.isClientSide()) return;
 
-        var data = AbilityData.instance(entity);
-        data.getAbilityStorage().getAbilitiesInStorage().clear();
-        List<AbstractAbility> tempList = new ArrayList<>();
+//        List<NewAbilityInstance> tempList = new ArrayList<>();
+        List<AbilityGroup> tempList = new ArrayList<>();
+        var data = abilityData(entity);
         List<EquipmentSlot> slots = List.of(
                 EquipmentSlot.HEAD,
                 EquipmentSlot.CHEST,
@@ -161,27 +176,99 @@ public class AbilityManager {
             var item = itemStack.getItem();
             if (item instanceof Equipable equipable) {
                 if (equipable.getEquipmentSlot() == slot && item instanceof IAbilitySupplier supplier)
-                    tempList.addAll(supplier.getAbilities(itemStack));
+                    tempList.add(group(supplier.getAbilities(itemStack), data));
             } else {
                 if (item instanceof IAbilitySupplier supplier)
-                    tempList.addAll(supplier.getAbilities(itemStack));
+                    tempList.add(group(supplier.getAbilities(itemStack), data));
             }
         }
-//        data.getCooldowns().putPassivesOnList(tempList);
-//        data.getAbilityStorage().addAbilitiesToList(tempList);
-//        tempList.removeIf(ability -> ability instanceof PassiveAbility && !data.getCooldowns().isOnCooldown(ability));
 
-//        data.getAbilityStorage().addAbilities(tempList, data, ability -> !(ability instanceof PassiveAbility) || data.getCooldowns().isOnCooldown(ability));
-        data.getAbilityStorage().addAbilities(tempList, data);
-        data.scroll(data.getPrevSelection(), data.getSelection());
-        if (entity instanceof ServerPlayer serverPlayer) ENet.sendTo(serverPlayer, new AbilityListSyncS2CPacket(data.getAbilityStorage()));
+//        data.addToStorage(tempListNew);
+//        data.addToStorage1(tempList);
+//        data.getAbilityStorageNew().addAbilityInstances(tempList);
+//        data.addToStorage2(tempList);
+//        data.scroll(data.getPrevSelection(), data.getSelection());
+//        if (entity instanceof ServerPlayer serverPlayer) ENet.sendTo(serverPlayer, new AbilityListSyncS2CPacket(data.getAbilityStorageNew()));
+
+//        data.addAbilitiesToStorage(tempList);
+        data.addGroup(tempList);
+        if (entity instanceof ServerPlayer serverPlayer) ENet.sendTo(serverPlayer, new AbilityListSyncS2CPacket(data.getStorage()));
     }
 
-    public static void syncData(ServerPlayer player) {
-        var inst = AbilityData.instance(player);
+    public static AbilityGroup group(List<AbstractAbility> abilities, NewAbilityData data) {
+        List<NewAbilityInstance> list = new ArrayList<>();
+        abilities.forEach(ability -> list.add(new NewAbilityInstance(ability).setAddToGui(ability.showOnClient(data.getCooldowns()))));
+        return new AbilityGroup(list);
+    }
+
+    public static void sync(ServerPlayer player) {
+//        var inst = AbilityData.instance(player);
 //        inst.getCooldowns().sync(player);
-        inst.sync();
+//        inst.sync();
 //        ENet.sendTo(player, new SyncAbilitySelectionS2CPacket(inst));
+        var data = NewAbilityData.instance(player);
+        data.sync();
+    }
+
+    public static void onHurt(LivingHurtEvent event) {
+        var data = abilityData(event.getEntity());
+        var cooldowns = data.getCooldowns();
+        for (PassiveAbility passive : data.getStorage().getPassives()) {
+            if (!cooldowns.isOnCooldown(passive)) {
+                passive.onHurtEvent(event);
+                if (passive.applyCooldown(data, CooldownReason.HURT))
+                    data.addCooldown(passive);
+            }
+        }
+    }
+    public static void onDamage(LivingDamageEvent event) {
+        var data = abilityData(event.getEntity());
+        var cooldowns = data.getCooldowns();
+        for (PassiveAbility passive : data.getStorage().getPassives()) {
+            if (!cooldowns.isOnCooldown(passive)) {
+                passive.onDamageEvent(event);
+                if (passive.applyCooldown(data, CooldownReason.DAMAGE))
+                    data.addCooldown(passive);
+            }
+        }
+    }
+    public static void onDeath(LivingDeathEvent event) {
+        var data = abilityData(event.getEntity());
+        var cooldowns = data.getCooldowns();
+        for (PassiveAbility passive : data.getStorage().getPassives()) {
+            if (!cooldowns.isOnCooldown(passive)) {
+                passive.onDeathEvent(event);
+                if (passive.applyCooldown(data, CooldownReason.DEATH))
+                    data.addCooldown(passive);
+            }
+        }
+    }
+    public static void onEffect(MobEffectEvent event) {
+        var data = abilityData(event.getEntity());
+        var cooldowns = data.getCooldowns();
+        for (PassiveAbility passive : data.getStorage().getPassives()) {
+            if (!cooldowns.isOnCooldown(passive)) {
+                passive.onEffectEvent(event);
+                if (passive.applyCooldown(data, CooldownReason.EFFECT))
+                    data.addCooldown(passive);
+            }
+        }
+    }
+
+    public static void tick(LivingEvent.LivingTickEvent event) { abilityData(event.getEntity()).tick(); }
+
+    public static void selectAbility(LivingEntity entity, int scrollAmount) {
+        var data = abilityData(entity);
+
+        int selection = Mth.clamp(data.getStorage().getSelected() + scrollAmount, 0, data.getStorage().getSelectableAbilityCount());
+        data.scroll(data.getStorage().getPrevSelected(), selection);
+
+        if (entity instanceof ServerPlayer player) {
+            ENet.sendTo(player, new SyncAbilitySelectionS2CPacket(data));
+            if (EGameRules.isDebugModeOn(entity.level())) {
+                player.sendSystemMessage(Component.literal(String.valueOf(data.getStorage().getSelected())));
+            }
+        }
     }
 
     public static void logStartCast() { Elementus.LOGGER.info("cast start"); }

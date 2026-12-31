@@ -15,21 +15,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(CapeLayer.class)
-public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+//@Mixin(CapeLayer.class)
+//public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+//
+//    public CapeLayerMixin(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) { super(renderer); }
 
-    public CapeLayerMixin(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) { super(renderer); }
-
-    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/player/AbstractClientPlayer;FFFFFF)V",
-            cancellable = true,
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/AbstractClientPlayer;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"
-            )
-    )
-    private void elementus$disableCape(PoseStack poseStack, MultiBufferSource buffer, int packedLight, AbstractClientPlayer livingEntity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
-        ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
-//        if (itemStack.is(EItems.CATALYST_CHESTPLATE.get()) && CatalystArmorItem.getElytraEquipped(itemStack).findAny().isPresent()) ci.cancel();
-        if (CatalystItemUtil.hasElytra(itemStack)) ci.cancel();
-    }
-}
+//    @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/player/AbstractClientPlayer;FFFFFF)V",
+//            cancellable = true,
+//            at = @At(
+//                    value = "INVOKE",
+//                    target = "Lnet/minecraft/client/player/AbstractClientPlayer;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"
+//            )
+//    )
+//    private void elementus$disableCape(PoseStack poseStack, MultiBufferSource buffer, int packedLight, AbstractClientPlayer livingEntity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci) {
+//        ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
+////        if (itemStack.is(EItems.CATALYST_CHESTPLATE.get()) && CatalystArmorItem.getElytraEquipped(itemStack).findAny().isPresent()) ci.cancel();
+//        if (CatalystItemUtil.hasElytra(itemStack)) ci.cancel();
+//    }
+//}

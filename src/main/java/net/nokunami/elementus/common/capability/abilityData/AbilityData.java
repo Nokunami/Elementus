@@ -1,22 +1,21 @@
 package net.nokunami.elementus.common.capability.abilityData;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.*;
 import net.nokunami.elementus.common.catalystCore.ability.*;
 import net.nokunami.elementus.common.network.ENet;
 import net.nokunami.elementus.common.network.client.CACooldownSyncS2CPacket;
-import net.nokunami.elementus.common.network.client.SyncAbilitySelectionS2CPacket;
-import net.nokunami.elementus.common.network.client.SyncCastStateS2CPacket;
 import net.nokunami.elementus.common.network.client.ability.AbilityListSyncS2CPacket;
+import net.nokunami.elementus.common.network.client.ability.SyncAbilitySelectionS2CPacket;
+import net.nokunami.elementus.common.network.client.SyncCastStateS2CPacket;
+
+import java.util.List;
 
 import static net.nokunami.elementus.api.util.AttributeUtil.attributeUtil;
-import static net.nokunami.elementus.common.catalystCore.ability.AbilityManager.castMoveSpeedUUID;
+import static net.nokunami.elementus.api.util.MobUtil.playerInstaBuild;
 import static net.nokunami.elementus.common.catalystCore.ability.AbilityManager.logCastStateSwitch;
 
 public class AbilityData {
@@ -25,7 +24,7 @@ public class AbilityData {
     private CooldownData cooldownInstance = new CooldownData();
     private boolean castKeyState = false;
     private boolean shouldTickCast = false;
-    private AbilityStorage storage = new AbilityStorage();
+    private AbilityStorageNew storageNew = new AbilityStorageNew();
     private AbilityInstance abilityInstance = new AbilityInstance();
 
     private int castTick = 0;
@@ -46,12 +45,27 @@ public class AbilityData {
     public CooldownData getCooldowns() { return cooldownInstance; }
     public boolean isOnCooldown(AbstractAbility ability) { return getCooldowns().isOnCooldown(ability); }
     public void addCooldown(AbstractAbility ability) {
-        boolean isCreative = livingEntity instanceof Player player && player.isCreative();
-        int cooldown = isCreative ? 10 : ability.getCooldown();
-        getCooldowns().addCooldown(ability.getAsString(), cooldown, ability.getCharges());
+        int cooldown = playerInstaBuild(livingEntity) ? 10 : ability.getCooldown();
+        if (ability.properties().triggersGroupCooldown()) {
+            var abilityAsStorageInst = storageNew.getAsInstance(ability);
+            var list = storageNew.abilitiesInStorage().stream().filter(inst -> inst.matchSource(abilityAsStorageInst));
+            list.forEach(abilityStorageInst -> {
+                if (abilityAsStorageInst != null) {
+                    var ability1 = abilityAsStorageInst.getAbility();
+                    getCooldowns().addCooldown(ability1.getAsString(), cooldown, ability1.getCharges());
+                    sendSyncCooldown(ability1, cooldown);
+                }
+            });
+        } else {
+            getCooldowns().addCooldown(ability.getAsString(), cooldown, ability.getCharges());
+            sendSyncCooldown(ability, cooldown);
+        }
+    }
+
+    private void sendSyncCooldown(AbstractAbility ability, int cooldown) {
         if (livingEntity instanceof ServerPlayer player) {
             ENet.sendTo(player, new CACooldownSyncS2CPacket(ability.getAsString(), cooldown, ability.getCharges()));
-            AbilityManager.sync(livingEntity, livingEntity.level());
+//            AbilityManager.sync(livingEntity, livingEntity.level());
         }
     }
 
@@ -90,39 +104,48 @@ public class AbilityData {
     public boolean isCastState(CastState state) { return getAbilityInstance().getCastState().equals(state); }
 
     public AbstractAbility getStoredAbility() { return getAbilityInstance().getAbility(); }
-    public boolean castAbility() { return getStoredAbility().castAbility(livingEntity, livingEntity.level(), this); }
-    public void onAbilityCastStart() { getStoredAbility().onCastStart(livingEntity, livingEntity.level(), this); }
-    public void onAbilityCastStop() { getStoredAbility().onCastStop(livingEntity, livingEntity.level(), this); }
+//    public boolean castAbility() { return getStoredAbility().castAbility(livingEntity, livingEntity.level(), this); }
+    public boolean castAbility() { return false; }
+    public void onAbilityCastStart() {
+//        getStoredAbility().onCastStart(livingEntity, livingEntity.level(), this);
+    }
+    public void onAbilityCastStop() {
+//        getStoredAbility().onCastStop(livingEntity, livingEntity.level(), this);
+    }
 
     public void scroll(int prev, int next) {
         getAbilityInstance().setPrevSelection(prev);
         getAbilityInstance().setSelection(next);
-        storage.select(prev, next);
-        if (storage.selected() != null)
-            getAbilityInstance().setAbility(storage.selected());
+        storageNew.select(prev, next);
+        if (storageNew.selected() != null) abilityInstance.setAbility(storageNew.selected());
     }
 
-    public AbilityStorage getAbilityStorage() { return storage; }
+//    public AbilityStorage getAbilityStorage() { return storage; }
+    public AbilityStorageNew getAbilityStorageNew() { return storageNew; }
 
-    public static AbilityData instance(LivingEntity entity) {
-        var cap = entity.getCapability(AbilityDataCap.CAP);
-        var opt = cap.resolve();
-        if (cap.isPresent()) {
-            if (opt.isEmpty()) return new AbilityData(entity);
-            var data = opt.get();
-            if (entity instanceof ServerPlayer player) {
-                data.setPlayer(player);
-                return data;
-            }
-            return data;
-        }
-        return new AbilityData(entity);
-    }
+//    public void addToStorage1(List<AbstractAbility> abilities) { storageNew.addToStorage1(abilities, this); }
+    public void addToStorage2(List<AbilityStorageInstance> abilities) { storageNew.addToStorage2(abilities, this); }
+//    public void addToStorage(List<AbilityGroup> groups) { storageNew.addToStorage(groups, this); }
+
+//    public static AbilityData instance(LivingEntity entity) {
+//        var cap = entity.getCapability(AbilityDataCap.CAP);
+//        var opt = cap.resolve();
+//        if (cap.isPresent()) {
+//            if (opt.isEmpty()) return new AbilityData(entity);
+//            var data = opt.get();
+//            if (entity instanceof ServerPlayer player) {
+//                data.setPlayer(player);
+//                return data;
+//            }
+//            return data;
+//        }
+//        return new AbilityData(entity);
+//    }
 
     public void sync() {
         if (serverPlayer != null) {
             getCooldowns().sync(serverPlayer);
-            ENet.sendTo(serverPlayer, new AbilityListSyncS2CPacket(getAbilityStorage()));
+//            ENet.sendTo(serverPlayer, new AbilityListSyncS2CPacket(storageNew));
             ENet.sendTo(serverPlayer, new SyncAbilitySelectionS2CPacket(this));
         }
     }
@@ -133,24 +156,29 @@ public class AbilityData {
         shouldTickCast = abilityData.shouldTickCast;
         castTick = abilityData.castTick;
         abilityInstance = abilityData.abilityInstance;
-        storage = abilityData.storage;
+//        storage = abilityData.storage;
+        storageNew = abilityData.storageNew;
     }
 
     public void save(CompoundTag tag) {
-        if (cooldownInstance.hasCooldownsActive())
-            tag.put("AbilityCooldowns", cooldownInstance.save());
+//        if (cooldownInstance.hasCooldownsActive())
+//            tag.put("AbilityCooldowns", cooldownInstance.save());
+        cooldownInstance.save(tag);
         tag.putBoolean("CastKey", isCastKeyDown());
         tag.putBoolean("CastTicking", isCastTicking());
-        getAbilityStorage().save(tag);
+//        getAbilityStorage().save(tag);
+        storageNew.save(tag);
         getAbilityInstance().save(tag);
     }
 
     public void load(CompoundTag tag) {
-        ListTag listTag = (ListTag) tag.get("AbilityCooldowns");
-        if (listTag != null && !listTag.isEmpty()) cooldownInstance.load(listTag);
+//        ListTag listTag = (ListTag) tag.get("AbilityCooldowns");
+//        if (listTag != null && !listTag.isEmpty()) cooldownInstance.load(listTag);
+        cooldownInstance.load(tag);
         setCastKeyDown(tag.getBoolean("CastKey"));
         setCastTicking(tag.getBoolean("CastTicking"));
-        getAbilityStorage().load(tag);
+//        getAbilityStorage().load(tag);
+        storageNew.load(tag);
         getAbilityInstance().load(tag);
     }
 
@@ -256,11 +284,11 @@ public class AbilityData {
         LivingEntity entity = event.getEntity();
         Level level = event.getEntity().level();
         if (!level.isClientSide) {
-            var data = instance(entity);
-            var cooldowns = data.getCooldowns();
-            var abilityInst = data.getAbilityInstance();
-            var storage = data.getAbilityStorage();
-            cooldowns.tick(entity);
+//            var data = instance(entity);
+//            var cooldowns = data.getCooldowns();
+//            var abilityInst = data.getAbilityInstance();
+//            var storage = data.getAbilityStorage();
+//            cooldowns.tick(entity);
 //            if (entity instanceof ServerPlayer player) {
 //                if (data.isCastKeyDown()) AbilityManager.onServerCast(player);
 //                if (data.isCastTicking()) {
@@ -281,21 +309,21 @@ public class AbilityData {
 //                    data.setCastTicking(false);
 //                }
 //            }
-            var ability = data.getStoredAbility();
-            var keyDown = data.isCastKeyDown();
-            var isCastTicking = data.isCastTicking();
+//            var ability = data.getStoredAbility();
+//            var keyDown = data.isCastKeyDown();
+//            var isCastTicking = data.isCastTicking();
             var addCooldown = false;
-            var preTick = data.getPreCastTick();
-            var preDuration = data.getPreCastDuration();
-            var tick = data.getCastTick();
-            var duration = data.getCastDuration();
+//            var preTick = data.getPreCastTick();
+//            var preDuration = data.getPreCastDuration();
+//            var tick = data.getCastTick();
+//            var duration = data.getCastDuration();
 
-            if (entity.isSpectator())
-                if (data.isCastTicking()) data.setCastTicking(false);
+//            if (entity.isSpectator())
+//                if (data.isCastTicking()) data.setCastTicking(false);
 
-            if (ability == null || cooldowns.isOnCooldown(ability) || !isCastTicking) {
-                attributeUtil(entity, Attributes.MOVEMENT_SPEED).removeModifier(castMoveSpeedUUID);
-            } else {
+//            if (ability == null || cooldowns.isOnCooldown(ability) || !isCastTicking) {
+//                attributeUtil(entity, Attributes.MOVEMENT_SPEED).removeModifier(castMoveSpeedUUID);
+//            } else {
 //                var preCast = ability.getPreCast();
 //                var castEnd = ability.getPreCast() + ability.getCastDuration();
 //                var shouldCast = !ability.castOnRelease() || !keyDown;
@@ -328,37 +356,38 @@ public class AbilityData {
 //
 //                if (addCooldown) data.addCooldown(ability);
 
-                if (preDuration > 0 && !data.preCastTickReached()) data.setPreCastTick(preTick + 1);
-                if (duration > 0 && !data.castTickReached() && data.preCastTickReached()) data.setCastTick(tick + 1);
+//                if (preDuration > 0 && !data.preCastTickReached()) data.setPreCastTick(preTick + 1);
+//                if (duration > 0 && !data.castTickReached() && data.preCastTickReached()) data.setCastTick(tick + 1);
+//
+//                var readyToCast = !ability.castOnRelease() && data.getCastState().casting();
+//
+//                if (data.preCastTickReached() && data.isCastState(CastState.PRE_CASTING)) data.setCastState(CastState.CAST_START);
+//
+//                if (data.getCastState().started() && !data.getCastState().casting()) {
+//                    data.setCastState(CastState.CASTING);
+//                    data.onAbilityCastStart();
+//                }
 
-                var readyToCast = !ability.castOnRelease() && data.getCastState().casting();
+//                if (readyToCast) {
+//                    if (data.preCastTickReached() && data.castTickReached()) data.setCastState(CastState.CAST_STOP);
+//                    addCooldown = data.castAbility() && duration <= 0 || data.castTickReached();
+////                    if (data.castAbility()) data.addCooldown(ability);
+//                    data.getAbilityInstance().setApplyCooldown(addCooldown);
+//                }
 
-                if (data.preCastTickReached() && data.isCastState(CastState.PRE_CASTING)) data.setCastState(CastState.CAST_START);
+//                if (data.getCastState().stopped()) {
+//                    data.setCastState(CastState.NOT);
+//                    data.setCastTicking(false);
+//                    data.onAbilityCastStop();
+//                    data.getAbilityInstance().clearCastTime();
+//                    data.syncCastState();
+//                }
 
-                if (data.getCastState().started() && !data.getCastState().casting()) {
-                    data.setCastState(CastState.CASTING);
-                    data.onAbilityCastStart();
-                }
+//                if (addCooldown) data.addCooldown(ability);
+//            }
 
-                if (readyToCast) {
-                    if (data.preCastTickReached() && data.castTickReached()) data.setCastState(CastState.CAST_STOP);
-                    addCooldown = data.castAbility() && duration <= 0 || data.castTickReached();
-//                    if (data.castAbility()) data.addCooldown(ability);
-                    data.getAbilityInstance().setApplyCooldown(addCooldown);
-                }
-
-                if (data.getCastState().stopped()) {
-                    data.setCastState(CastState.NOT);
-                    data.setCastTicking(false);
-                    data.onAbilityCastStop();
-                    data.getAbilityInstance().clearCastTime();
-                    data.syncCastState();
-                }
-
-                if (addCooldown) data.addCooldown(ability);
-            }
-
-            data.getAbilityStorage().tickPassives(entity, level);
+//            data.getAbilityStorage().tickPassives(entity, level);
+//            data.getAbilityStorageNew().tickPassives(entity, level);
         }
     }
 }

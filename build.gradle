@@ -159,6 +159,7 @@ repositories {
         name = "Xander Maven"
         url = "https://maven.isxander.dev/releases"
     }
+    mavenLocal()
 }
 
 dependencies {
@@ -190,6 +191,8 @@ dependencies {
     runtimeOnly fg.deobf("maven.modrinth:elytra-physics:${elytra_physics_version}")
 
     //Library
+    implementation fg.deobf("nokunami:inconvapi:0.1.0-20.1")
+
     compileOnly fg.deobf("software.bernie.geckolib:geckolib-forge-${geckolib_version}")
     compileOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
     compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}:api")

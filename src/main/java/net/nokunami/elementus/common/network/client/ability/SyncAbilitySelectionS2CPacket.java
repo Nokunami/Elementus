@@ -1,9 +1,10 @@
-package net.nokunami.elementus.common.network.client;
+package net.nokunami.elementus.common.network.client.ability;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
-import net.nokunami.elementus.client.AbilityDataClient;
+import net.nokunami.elementus.client.NewAbilityDataClient;
 import net.nokunami.elementus.common.capability.abilityData.AbilityData;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 
 import java.util.function.Supplier;
 
@@ -14,6 +15,11 @@ public class SyncAbilitySelectionS2CPacket {
     public SyncAbilitySelectionS2CPacket(AbilityData data) {
         prev = data.getPrevSelection();
         selection = data.getSelection();
+    }
+
+    public SyncAbilitySelectionS2CPacket(NewAbilityData data) {
+        prev = data.getStorage().getPrevSelected();
+        selection = data.getStorage().getSelected();
     }
 
     public SyncAbilitySelectionS2CPacket(FriendlyByteBuf buf) {
@@ -27,7 +33,7 @@ public class SyncAbilitySelectionS2CPacket {
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> AbilityDataClient.scroll(prev, selection));
+        ctx.get().enqueueWork(() -> NewAbilityDataClient.scroll(prev, selection));
         ctx.get().setPacketHandled(true);
     }
 }

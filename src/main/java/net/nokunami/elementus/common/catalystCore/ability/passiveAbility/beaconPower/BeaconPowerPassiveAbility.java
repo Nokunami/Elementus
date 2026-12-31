@@ -6,9 +6,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
+import net.nokunami.elementus.common.catalystCore.ability.CooldownReason;
 import net.nokunami.elementus.common.catalystCore.ability.PassiveAbility;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.common.entity.MobUtil;
 import net.nokunami.elementus.common.registry.EMobEffects;
 import net.nokunami.elementus.common.registry.ESounds;
@@ -23,20 +23,19 @@ import static net.nokunami.elementus.common.entity.MobUtil.playEntitySound;
 public class BeaconPowerPassiveAbility extends PassiveAbility {
     CatalystArmorConfig.beaconPower config = EConfig.catalystConfig.beaconPower;
 
-    @Override
-    public AbilityProperties properties() {
-        return new AbilityProperties(config.cooldown);
-    }
+    @Override public AbilityProperties properties() { return new AbilityProperties(config.cooldown); }
 
     @Override
     public void onCastTick(LivingEntity entity, Level level) {
         if (MobUtil.healthPercent(entity, 0.5F)) {
-            effectUtil(entity, EMobEffects.BEACON_POWER).condition(effectUtil -> effectUtil.getEffectInst() != null && effectUtil.getEffectInst().getAmplifier() < 1).add(config.boostedDuration, config.boostedAmp - 1);
+            effectUtil(entity, EMobEffects.BEACON_POWER)
+                    .condition(effectUtil -> effectUtil.getEffectInst() == null || effectUtil.getEffectInst().getAmplifier() < config.boostedAmp - 1)
+                    .add(config.boostedDuration, config.boostedAmp - 1);
             playEntitySound(entity, ESounds.CATALYST_ARMOR_ACTIVATE, 1.25F, 1.5F + entity.level().getRandom().nextFloat() * 0.4F);
             particleUtil(entity.level(), ParticleTypes.ELECTRIC_SPARK, entity.position()).spread(true, entity, UniformInt.of(5, 8));
-            AbilityData.instance(entity).addCooldown(this);
         } else
             effectUtil(entity, EMobEffects.BEACON_POWER).refreshCondition().add(config.duration, config.amp - 1);
+
         for (Entity targets : level.getEntities(entity, entity.getBoundingBox().inflate(16))) {
             if (targets.isAlliedTo(entity)) {
                 if (targets instanceof LivingEntity living) {
@@ -49,5 +48,11 @@ public class BeaconPowerPassiveAbility extends PassiveAbility {
                 }
             }
         }
+    }
+
+    @Override
+    public boolean applyCooldown(NewAbilityData data, CooldownReason reason) {
+        var entity = data.getEntity();
+        return reason.equals(CooldownReason.TICK) && effectUtil(entity, EMobEffects.BEACON_POWER).getAmp() >= config.boostedAmp - 1;
     }
 }

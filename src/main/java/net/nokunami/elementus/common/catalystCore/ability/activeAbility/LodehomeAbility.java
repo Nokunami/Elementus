@@ -10,8 +10,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.catalystCore.ability.AbstractAbility;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.config.CatalystArmorConfig;
 import net.nokunami.elementus.config.EConfig;
 import net.nokunami.elementus.common.entity.MobUtil;
@@ -33,7 +33,7 @@ public class LodehomeAbility extends AbstractAbility {
     }
 
     @Override
-    public boolean castAbility(LivingEntity entity, Level level, AbilityData data) {
+    public boolean castAbility(LivingEntity entity, Level level, NewAbilityData data) {
         var core = CatalystCoreUtil(entity);
         if (!level.isClientSide) {
             if (core.hasCore() && core.getCoreStack().getItem() instanceof CompassItem) {

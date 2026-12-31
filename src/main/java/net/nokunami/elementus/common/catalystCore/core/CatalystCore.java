@@ -14,20 +14,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.nokunami.elementus.EClient;
 import net.nokunami.elementus.client.extensions.IClientCatalystExtension;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.catalystCore.CatalystArmorAttributes;
-import net.nokunami.elementus.common.catalystCore.CatalystCoreAttributes;
-import net.nokunami.elementus.common.catalystCore.ability.PassiveAbility;
+import net.nokunami.elementus.common.catalystCore.CatalystCoreProperties;
 import net.nokunami.elementus.common.catalystCore.ability.AbstractAbility;
 import net.nokunami.elementus.common.item.unique.CatalystItemUtil;
 import net.nokunami.elementus.common.registry.ERegistries;
@@ -47,29 +41,29 @@ public class CatalystCore implements IClientCatalystExtension {
     public static final Map<ItemStack, CatalystCore> CORE_ITEMSTACK_MAP = new HashMap<>();
     private final Item item;
     public final ItemStack itemStack;
-    private final CatalystCoreAttributes coreAttributes;
+    private final CatalystCoreProperties coreProperties;
     private final ChatFormatting chatFormatting;
     private final Lazy<Multimap<Attribute, AttributeModifier>> armorAttributes;
     String id;
 
     public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting) {
-        this(itemSupplier, formatting, new CatalystCoreAttributes.Builder().build());
+        this(itemSupplier, formatting, new CatalystCoreProperties.Builder().build());
     }
 
-    public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting, CatalystCoreAttributes coreAttributes) {
-        this(itemSupplier, formatting, CatalystArmorAttributes.baseAttributes(), coreAttributes);
+    public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting, CatalystCoreProperties coreProperties) {
+        this(itemSupplier, formatting, CatalystArmorAttributes.baseAttributes(), coreProperties);
     }
 
     public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting, ImmutableMultimap.Builder<Attribute, AttributeModifier> armorAttributes) {
-        this(itemSupplier, formatting, armorAttributes, new CatalystCoreAttributes.Builder().build());
+        this(itemSupplier, formatting, armorAttributes, new CatalystCoreProperties.Builder().build());
     }
 
-    public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting, ImmutableMultimap.Builder<Attribute, AttributeModifier> catalystArmorAttributes, CatalystCoreAttributes catalystCoreAttributes) {
+    public CatalystCore(Supplier<ItemStack> itemSupplier, ChatFormatting formatting, ImmutableMultimap.Builder<Attribute, AttributeModifier> catalystArmorAttributes, CatalystCoreProperties catalystCoreProperties) {
         item = itemSupplier.get().getItem();
         itemStack = itemSupplier.get();
         chatFormatting = formatting;
         armorAttributes = Lazy.of(catalystArmorAttributes::build);
-        coreAttributes = catalystCoreAttributes;
+        coreProperties = catalystCoreProperties;
         if (itemSupplier.get() != null)
             CATALYST_CORE_LIST.add(this);
         initClient();
@@ -88,21 +82,16 @@ public class CatalystCore implements IClientCatalystExtension {
         consumer.accept((IClientCatalystExtension) EClient.PROXY.getArmorCatalystRenderProperties());
     }
 
-//    public String getPath() { return get().getPath(); }
-
     public String getId() { return id; }
     public String getOrCreateDescriptionId() { return id == null ? Util.makeDescriptionId("catalyst_core", getKey()) : id; }
     public String getDescriptionId() { return getOrCreateDescriptionId(); }
     public Component getDescription() { return Component.translatable(getDescriptionId()); }
 
     public ResourceLocation getKey() { return ERegistries.catalystCores().getKey(this); }
-//    public String getWithNamespace() { return getKey().getNamespace() != null ? getKey().toString() : "test" + "." + getKey().getPath(); }
     public String getWithNamespace() { return getKey().toString(); }
 
     public ItemStack getCoreStack() { return new ItemStack(item); }
-    public List<AbstractAbility> getAbilities() { return coreAttributes.getAllAbilities(); }
-//    public List<PassiveAbility> getPassiveAbilities() { return coreAttributes.getPassiveAbilities(); }
-//    public List<AbstractAbility> getActiveAbilities() { return coreAttributes.getActiveAbilities(); }
+    public List<AbstractAbility> getAbilities() { return coreProperties.getAllAbilities(); }
 
     public String getBaseTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         Optional<ItemStack> core = getEquippedCore(stack);
@@ -133,47 +122,6 @@ public class CatalystCore implements IClientCatalystExtension {
 
     public void onCoreRemove(ItemStack stack, LivingEntity entity) {
     }
-
-//    public void tick(ItemStack stack, Level level, LivingEntity entity, int slotId, boolean isSelected) {
-//        var data = AbilityData.instance(entity);
-//        for (AbstractAbility ability : getPassiveAbilities()) {
-//            if (!data.isOnCooldown(ability))
-//                ability.tick(entity, level);
-//        }
-//    }
-
-//    public void onHurt(LivingEntity entity, Level level, LivingHurtEvent event) {
-//        var data = AbilityData.instance(entity);
-//        for (PassiveAbility ability : getPassiveAbilities()) {
-//            if (!data.isOnCooldown(ability)) {
-//                ability.onHurtEvent(event);
-//                if (ability.applyCooldownOnHurt(entity))
-//                    data.addCooldown(ability);
-//            }
-//        }
-//    }
-//
-//    public void onDamage(LivingEntity entity, Level level, LivingDamageEvent event) {
-//        var data = AbilityData.instance(entity);
-//        for (PassiveAbility ability : getPassiveAbilities()) {
-//            if (!data.isOnCooldown(ability)) {
-//                ability.onDamageEvent(event);
-//                if (ability.applyCooldownOnDamage(entity))
-//                    data.addCooldown(ability);
-//            }
-//        }
-//    }
-//
-//    public void onDeath(LivingEntity entity, Level level, LivingDeathEvent event) {
-//        var data = AbilityData.instance(entity);
-//        for (PassiveAbility ability : getPassiveAbilities()) {
-//            if (!data.isOnCooldown(ability)) {
-//                ability.onDeathEvent(event);
-//                if (ability.applyCooldownOnDeath(entity))
-//                    data.addCooldown(ability);
-//            }
-//        }
-//    }
 
     public void equipSound(Player entity, ItemStack chestStack, ItemStack coreStack) {
         entity.playSound(ESounds.CATALYST_ARMOR_ACTIVATE.get(), 0.75F, 0.6F + entity.level().getRandom().nextFloat() * 0.4F);

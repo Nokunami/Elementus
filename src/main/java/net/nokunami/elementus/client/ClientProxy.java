@@ -1,5 +1,7 @@
 package net.nokunami.elementus.client;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.common.Mod;
@@ -17,4 +19,5 @@ public class ClientProxy extends CommonProxy {
     @Override public Object getArmorRenderProperties() { return new CustomArmorRenderProperties(); }
     @Override public Object getArmorCatalystRenderProperties() { return new CatalystArmorRenderProperties(); }
     @Override public Object getArmorCatalystTrimRenderProperties() { return new CatalystTrimRenderProperties(); }
+    @Override public Player player() { return Minecraft.getInstance().player; }
 }

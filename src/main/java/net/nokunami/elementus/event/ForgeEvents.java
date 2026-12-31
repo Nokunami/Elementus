@@ -1,28 +1,44 @@
 package net.nokunami.elementus.event;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ModCheck;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.*;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingConversionEvent;
@@ -31,29 +47,54 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
+import net.nokunami.elementus.EClient;
 import net.nokunami.elementus.EIdentifier;
 import net.nokunami.elementus.ElementusModCheck;
 import net.nokunami.elementus.client.AbilityDataClient;
 import net.nokunami.elementus.client.EKeyMap;
+import net.nokunami.elementus.client.NewAbilityDataClient;
+import net.nokunami.elementus.client.gui.screens.inventory.ModHangingSignEditScreen;
+import net.nokunami.elementus.client.model.ArmorRenderProperties;
 import net.nokunami.elementus.client.model.CustomModelProperties;
 import net.nokunami.elementus.client.model.EHierarchicalModel;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
+import net.nokunami.elementus.client.model.ICatalystArmorPostRenderer;
+import net.nokunami.elementus.client.render.ERenderType;
+import net.nokunami.elementus.common.block.entity.ModHangingSignBlockEntity;
 import net.nokunami.elementus.common.catalystCore.ability.AbilityManager;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
+import net.nokunami.elementus.common.effect.IElementusMobEffect;
+import net.nokunami.elementus.common.item.DiarkriteBootsItem;
 import net.nokunami.elementus.common.item.EBowItem;
 import net.nokunami.elementus.common.item.IMovcadiaTool;
+import net.nokunami.elementus.common.item.IShieldedArmor;
+import net.nokunami.elementus.common.item.basic.EShieldItem;
 import net.nokunami.elementus.common.item.enchantment.IChargeBladeEnchantment;
+import net.nokunami.elementus.common.item.unique.CatalystItemUtil;
 import net.nokunami.elementus.common.item.unique.ChargeBladeItem;
 import net.nokunami.elementus.common.item.unique.TestCatalystArmorItem;
 import net.nokunami.elementus.common.network.ENet;
-import net.nokunami.elementus.common.network.client.SyncAbilitySelectionS2CPacket;
 import net.nokunami.elementus.common.network.server.AbilitySelectionPacket;
 import net.nokunami.elementus.common.network.server.CatalystSlotC2SPacket;
 import net.nokunami.elementus.common.network.server.ChargeBladeAbilityC2SPacket;
+import net.nokunami.elementus.common.registry.EItems;
+import net.nokunami.elementus.common.registry.ESounds;
+import net.nokunami.elementus.common.registry.ETiers;
 import net.nokunami.elementus.common.tags.EItemTags;
+import nokunami.inconvapi.events.client.OpenCustomSignScreen;
+import nokunami.inconvapi.events.client.entity.RenderCapeEvent;
+import nokunami.inconvapi.events.client.entity.RenderHumanoidArmorEvent;
+import nokunami.inconvapi.events.common.effect.INMobEffectEvents;
+import nokunami.inconvapi.events.common.enchantment.ThornsHurtEvent;
+import nokunami.inconvapi.events.common.entity.*;
+import nokunami.inconvapi.events.common.item.DisableShieldEvent;
 
+import java.util.Map;
+
+import static net.minecraft.world.item.enchantment.ThornsEnchantment.shouldHit;
 import static net.nokunami.elementus.Elementus.EID;
-import static net.nokunami.elementus.Elementus.modLoc;
+import static net.nokunami.elementus.ElementusModCheck.shieldExp;
 import static net.nokunami.elementus.common.catalystCore.core.CatalystCore.CORE_ITEM_MAP;
+import static net.nokunami.elementus.common.item.unique.CatalystItemUtil.getTrimVisibility;
 import static net.nokunami.elementus.common.registry.ERegistries.CatalystCoreHelper.CatalystCoreUtil;
 
 public class ForgeEvents {
@@ -188,7 +229,8 @@ public class ForgeEvents {
         @SubscribeEvent
         public static void onClientTick(TickEvent.PlayerTickEvent event) {
             if (event.side.isClient() && event.phase == TickEvent.Phase.END && event.player == Minecraft.getInstance().player) {
-                AbilityDataClient.clientTick();
+//                AbilityDataClient.clientTick();
+                NewAbilityDataClient.tick();
             }
         }
 
@@ -252,6 +294,83 @@ public class ForgeEvents {
             }
             event.setNewFovModifier(f);
         }
+
+        @SubscribeEvent
+        public static void onPlayerTick(RenderCapeEvent event) {
+            ItemStack itemStack = event.getLivingEntity().getItemBySlot(EquipmentSlot.CHEST);
+            if (CatalystItemUtil.hasElytra(itemStack)) event.setCanceled(true);
+        }
+
+        @SubscribeEvent
+        public static void openSignScreen(OpenCustomSignScreen event) {
+            var signBlockEntity = event.getBlockEntity();
+            var minecraft = Minecraft.getInstance();
+            boolean isFront = event.isFront();
+            if (signBlockEntity instanceof ModHangingSignBlockEntity) {
+                event.setScreen(new ModHangingSignEditScreen(signBlockEntity, isFront, minecraft.isTextFilteringEnabled()));
+            }
+        }
+
+        @SubscribeEvent
+        public static void renderArmor(RenderHumanoidArmorEvent.RenderArmor event) {
+            var poseStack = event.getPoseStack();
+            var bufferSource = event.getBufferSource();
+            var entity = event.getEntity();
+            var slot = event.getSlot();
+            var packedLight = event.getPackedLight();
+            var model = event.getModel();
+
+            var atlas = event.getArmorTrimAtlas();
+            var accessor = event.getAccessor();
+            var self = event.getLayer();
+
+            ItemStack itemStack = entity.getItemBySlot(slot);
+            Item item = itemStack.getItem();
+            if (item instanceof TestCatalystArmorItem armorItem) {
+                event.setCanceled(true);
+                if (armorItem.getEquipmentSlot() == slot) {
+                    var parent = (HumanoidModel) self.getParentModel();
+                    parent.copyPropertiesTo(model);
+                    accessor.invokeSetPartVisibility(model, slot);
+                    Model catalystArmorModel = accessor.invokeGetArmorModelHook(entity, itemStack, slot, model);
+                    Model armorTrimModel = elementus$getCatalystTrimModelHook(entity, itemStack, slot, parent);
+                    var core = CatalystCoreUtil(itemStack).getCore().getBaseTexture(itemStack, entity, slot, null);
+
+                    if (catalystArmorModel instanceof ICatalystArmorPostRenderer renderer)
+                        renderer.postRender(new ArmorRenderProperties(new ResourceLocation(core)), poseStack, bufferSource, entity, slot, packedLight, catalystArmorModel);
+                    ArmorTrim.getTrim(entity.level().registryAccess(), itemStack).ifPresent((trim) -> catalyst$renderTrim(atlas, armorItem.getMaterial(), poseStack, bufferSource, packedLight, itemStack, trim, armorTrimModel));
+                    if (itemStack.hasFoil()) accessor.invokeRenderGlint(poseStack, bufferSource, packedLight, catalystArmorModel);
+                }
+            }
+        }
+
+        private static void catalyst$renderTrim(TextureAtlas armorTrimAtlas, ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack, ArmorTrim trim, Model model) {
+            if (getTrimVisibility(stack) < 2) {
+                TextureAtlasSprite sprite = armorTrimAtlas.getSprite(trim.outerTexture(armorMaterial));
+                VertexConsumer vertex = sprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
+                if (CatalystCoreUtil(stack).hasCore())  vertex = sprite.wrap(buffer.getBuffer(ERenderType.noShadingArmor(Sheets.ARMOR_TRIMS_SHEET)));
+                model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            }
+        }
+
+        private static Model elementus$getCatalystTrimModelHook(LivingEntity entity, ItemStack itemStack, EquipmentSlot slot, HumanoidModel model) {
+            return EClient.getTrimArmorModel(entity, itemStack, slot, model);
+        }
+
+        @SubscribeEvent
+        public static void armorHook(RenderHumanoidArmorEvent.ArmorModelHook event) {
+            var entity = event.getEntity();
+            var itemStack = event.getItemStack();
+            var slot = event.getSlot();
+            var model = event.getModel();
+
+            if (entity instanceof LivingEntity living && model instanceof HumanoidModel<?> humanoidModel) {
+                if (itemStack.getItem() instanceof TestCatalystArmorItem) {
+                    Model model1 = EClient.getArmorModel(living, itemStack, slot, humanoidModel);
+                    event.setNewModel(model1);
+                }
+            }
+        }
     }
 
     @Mod.EventBusSubscriber(modid = EID, bus = Mod.EventBusSubscriber.Bus.FORGE/*, value = Dist.DEDICATED_SERVER*/)
@@ -287,7 +406,7 @@ public class ForgeEvents {
         @SubscribeEvent
         public static void onLevelJoin(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player) {
-                AbilityManager.syncData(player);
+                AbilityManager.sync(player);
             }
         }
 
@@ -329,5 +448,172 @@ public class ForgeEvents {
 //            if (stack.isEmpty()) {
 //            }
 //        }
+
+        @SubscribeEvent
+        public static void jumpBoostPower(JumpBoostPowerEvent event) {
+            var entity = event.getEntity();
+            var effectsMap = entity.getActiveEffects();
+
+            if (DiarkriteBootsItem.SculkWalkerActivation(entity)) event.setModifiedPower(-1);
+
+            float f0 = 0;
+            float f1 = event.getOriginalPower();
+            boolean shouldApply = false;
+            if (effectsMap.stream().findAny().isPresent()) {
+                for (MobEffectInstance effectInst : effectsMap) {
+                    if (effectInst != null && effectInst.getEffect() instanceof IElementusMobEffect) {
+                        f0 = effectInst.getAmplifier() + 1;
+                        shouldApply = true;
+                    }
+                }
+            }
+
+            if (shouldApply) event.setModifiedPower(0.1F * Math.max(f0, f1));
+        }
+
+        @SubscribeEvent
+        public static void onDamageSourceBlockedEvent(DamageSourceBlockedEvent event) {
+            var source = event.getSource();
+            LivingEntity entity = event.getEntity();
+            Entity directEntity = source.getDirectEntity();
+            boolean flag = false;
+            if (directEntity instanceof AbstractArrow abstractarrow) {
+                if (abstractarrow.getPierceLevel() > 0) {
+                    flag = true;
+                }
+            }
+
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                ItemStack stack = entity.getItemBySlot(slot);
+                if (slot.isArmor()) {
+                    if (stack.getItem() instanceof IShieldedArmor shieldedArmor) {
+                        event.setNewResult(shieldedArmor.isShielded(entity, source, stack, flag));
+                        stack.hurtAndBreak(1, entity, e -> e.broadcastBreakEvent(slot));
+                    }
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void shieldBlockSound(ShieldBlockSoundEvent event) {
+            var entity = event.getEntity();
+            var useItem = event.getUsedItemStack();
+            if (useItem.is(EItems.DIARKRITE_SHIELD.get())) {
+                event.setSoundEvent(ESounds.DIARKRITE_SHIELD_BLOCK.get(), 1, 0.8F + entity.level().random.nextFloat() * 0.4F);
+            }
+            if (useItem.is(EItems.ANTHEKTITE_SHIELD.get())) {
+                event.setSoundEvent(ESounds.ANTHEKTITE_SHIELD_BLOCK.get(), 1, 0.8F + entity.level().random.nextFloat() * 0.4F);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onShieldBlock(EntityBlockingEvent event) {
+            var entity = event.getEntity();
+            var useItem = event.getStack();
+            if (entity instanceof LivingEntity living) {
+                if (living.isUsingItem() && !useItem.isEmpty()) {
+                    if (useItem.getItem() instanceof ChargeBladeItem)
+                        event.setBlocking(true);
+                    if (useItem.getItem() instanceof EShieldItem shieldItem)
+                        event.setBlocking(shieldItem.applyCustomDelay(useItem, event.getUseTimeRemaining()));
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void calculateFallDamage(CalculateFallDamageEvent event) {
+            var entity = event.getEntity();
+            float f0 = 0;
+            boolean shouldApply = false;
+            if (entity instanceof LivingEntity living && living.getActiveEffects().stream().findAny().isPresent())
+                for (MobEffectInstance effectInst : living.getActiveEffects())
+                    if (effectInst != null && effectInst.getEffect() instanceof IElementusMobEffect ie && ie.fallProtection()) {
+                        f0 = effectInst.getAmplifier() + 1;
+                        shouldApply = true;
+                    }
+
+            if (shouldApply) event.overrideApply();
+            event.setFallProtection(f0);
+        }
+
+        @SubscribeEvent
+        public static void maybeDisableShield(DisableShieldEvent.MobDisableShieldEvent event) {
+            if (event.getPlayerItemStack().getItem() instanceof ChargeBladeItem) {
+                event.setCanceled(true);
+            }
+        }
+
+        @SubscribeEvent
+        public static void playerMaybeDisableShield(DisableShieldEvent.PlayerDisableShieldEvent event) {
+            var entity = event.getPlayer();
+            var useItem = entity.getUseItem();
+            if (useItem.getItem() instanceof ChargeBladeItem) {
+                event.setCanceled(true);
+            }
+            if (!shieldExp) {
+                if (useItem.getItem() instanceof EShieldItem shieldItem) {
+                    event.setCanceled(true);
+                    shieldItem.applyCustomCooldown((Player) entity, useItem);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void thornsHurt(ThornsHurtEvent event) {
+            event.setCanceled(true);
+            var user = event.getUser();
+            var level = event.getLevel();
+            var attacker = event.getAttacker();
+            RandomSource randomsource = user.getRandom();
+            Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, user);
+            if (shouldHit(level, randomsource)) {
+                if (attacker != null) attacker.hurt(user.damageSources().thorns(user), E$getDamage(level, randomsource));
+
+                if (entry != null && !E$getDiarkriteItems(entry.getValue())) entry.getValue().hurtAndBreak(2, user, entity -> entity.broadcastBreakEvent(entry.getKey()));
+            }
+        }
+
+        private static boolean E$getDiarkriteItems(ItemStack stack) {
+            return stack.getItem() instanceof TieredItem tieredItem && tieredItem.getTier().equals(ETiers.DIARKRITE);
+        }
+
+        private static int E$getDamage(int pLevel, RandomSource pRandom) {
+            return pLevel > 10 ? pLevel - 10 : 1 + pRandom.nextInt(4);
+        }
+
+        @SubscribeEvent
+        public static void digSpeedAmplification(INMobEffectEvents.DigSpeedBonus event) {
+            int defaultValue = event.getBonusSpeed();
+            int netherStarHaste = 0;
+            var entity = event.getEntity();
+            if (entity instanceof LivingEntity living) {
+                if (living.getActiveEffects().stream().findAny().isPresent()) {
+                    for (MobEffectInstance effectInst : living.getActiveEffects()) {
+                        if (effectInst != null && effectInst.getEffect() instanceof IElementusMobEffect effect) {
+                            netherStarHaste = effect.getBonusDigSpeed() + effectInst.getAmplifier();
+                        }
+                    }
+                }
+            }
+            event.setBonusSpeed(Math.max(defaultValue, netherStarHaste));
+        }
+
+        @SubscribeEvent
+        public static void digSpeedAmplification(INMobEffectEvents.HasDigSpeedBonus event) {
+            var entity = event.getEntity();
+            boolean hasDigSpeed = false;
+            if (entity instanceof LivingEntity living) {
+                if (living.getActiveEffects().stream().findAny().isPresent()) {
+                    for (MobEffectInstance effectInst : living.getActiveEffects()) {
+                        if (effectInst != null && effectInst.getEffect() instanceof IElementusMobEffect effect) {
+                            hasDigSpeed = effect.hasDigSpeed();
+                        }
+                    }
+                }
+            }
+            if (event.hasBonus() || hasDigSpeed) {
+                event.setHasBonus(true);
+            }
+        }
     }
 }

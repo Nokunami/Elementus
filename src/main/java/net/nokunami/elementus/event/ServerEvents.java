@@ -3,7 +3,6 @@ package net.nokunami.elementus.event;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -28,13 +27,10 @@ import net.minecraftforge.event.village.WandererTradesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.nokunami.elementus.Elementus;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.capability.slashStack.SlashStackData;
 import net.nokunami.elementus.common.catalystCore.ability.AbilityManager;
-import net.nokunami.elementus.common.catalystCore.ability.AbilityType;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.common.item.unique.ChargeBladeItem;
-import net.nokunami.elementus.common.network.ENet;
-import net.nokunami.elementus.common.network.client.SyncAbilitySelectionS2CPacket;
 import net.nokunami.elementus.common.registry.EEnchantments;
 import net.nokunami.elementus.common.registry.EItems;
 import net.nokunami.elementus.common.tags.EItemTags;
@@ -159,23 +155,20 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public void CatalystCoreHurtEvent(LivingHurtEvent event) {
-//        CatalystCoreUtil(event.getEntity()).hurtEvent(event);
-        AbilityData.instance(event.getEntity()).getAbilityStorage().onHurt(event);
+    public void onHurtEvent(LivingHurtEvent event) {
+        AbilityManager.onHurt(event);
     }
 
     @SubscribeEvent
-    public void CatalystCoreDamageEvent(LivingDamageEvent event) {
-//        CatalystCoreUtil(event.getEntity()).damageEvent(event);
-        AbilityData.instance(event.getEntity()).getAbilityStorage().onDamage(event);
+    public void onDamageEvent(LivingDamageEvent event) {
+        AbilityManager.onDamage(event);
     }
 
     @SubscribeEvent
-    public void CatalystCoreDeathEvent(LivingDeathEvent event) {
+    public void onDeathEvent(LivingDeathEvent event) {
         var entity = event.getEntity();
         var source = event.getSource();
-//        CatalystCoreUtil(entity).deathEvent(event);
-        AbilityData.instance(entity).getAbilityStorage().onDeath(event);
+        AbilityManager.onDeath(event);
 
         if (source != null && source.getEntity() != null) {
             var toRepairEntity = source.getEntity();
@@ -197,7 +190,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onEffectEvent(MobEffectEvent event) {
-        AbilityData.instance(event.getEntity()).getAbilityStorage().onEffect(event);
+        AbilityManager.onEffect(event);
     }
 
     @SubscribeEvent
@@ -213,9 +206,10 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
-    public void LivingTick(LivingEvent.LivingTickEvent event) {
+    public void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         Level level = entity.getCommandSenderWorld();
+        AbilityManager.tick(event);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = entity.getItemBySlot(slot);
 
@@ -232,7 +226,7 @@ public class ServerEvents {
                 }
             }
         }
-        AbilityData.onLivingTick(event);
+//        AbilityData.onLivingTick(event);
         SlashStackData.tick(event);
     }
 
@@ -287,12 +281,18 @@ public class ServerEvents {
 //                                    ENet.sendTo(serverPlayer, new SyncAbilitySelectionS2CPacket(newStore.getSelection()));
 //                            }
 //                    ));
-            var oldData = AbilityData.instance(event.getOriginal());
-            var newData = AbilityData.instance(event.getEntity());
+//            var oldData = AbilityData.instance(event.getOriginal());
+//            var newData = AbilityData.instance(event.getEntity());
+//            newData.copy(oldData);
+//            if (event.getEntity() instanceof ServerPlayer player) {
+//                ENet.sendTo(player, new SyncAbilitySelectionS2CPacket(newData));
+//            }
+            var oldData = NewAbilityData.instance(event.getOriginal());
+            var newData = NewAbilityData.instance(event.getEntity());
             newData.copy(oldData);
-            if (event.getEntity() instanceof ServerPlayer player) {
-                ENet.sendTo(player, new SyncAbilitySelectionS2CPacket(newData));
-            }
+//            if (event.getEntity() instanceof ServerPlayer player) {
+//                ENet.sendTo(player, new SyncAbilitySelectionS2CPacket(newData));
+//            }
         }
     }
 

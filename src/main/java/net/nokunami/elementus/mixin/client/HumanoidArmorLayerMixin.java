@@ -34,57 +34,57 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import static net.nokunami.elementus.common.item.unique.CatalystItemUtil.getTrimVisibility;
 import static net.nokunami.elementus.common.registry.ERegistries.CatalystCoreHelper.CatalystCoreUtil;
 
-@Mixin(HumanoidArmorLayer.class)
-public class HumanoidArmorLayerMixin<T extends LivingEntity, A extends HumanoidModel<T>> {
-    // Credits to Xaidee of TeamGelena
-
-    @Shadow @Final private TextureAtlas armorTrimAtlas;
-
-    @Inject(method = "renderArmorPiece", at = @At("HEAD"), cancellable = true)
-    public void renderCatalystArmor(PoseStack poseStack, MultiBufferSource bufferSource, LivingEntity entity, EquipmentSlot slot, int packedLight, HumanoidModel<? extends LivingEntity> model, CallbackInfo ci) {
-        var accessor = (HumanoidArmorLayerAccessor) this;
-        var self = (HumanoidArmorLayer) (Object) this;
-
-        ItemStack itemStack = entity.getItemBySlot(slot);
-        Item item = itemStack.getItem();
-        if (item instanceof TestCatalystArmorItem armorItem) {
-            ci.cancel();
-            if (armorItem.getEquipmentSlot() == slot) {
-                var parent = (HumanoidModel) self.getParentModel();
-                parent.copyPropertiesTo(model);
-                accessor.invokeSetPartVisibility(model, slot);
-                Model catalystArmorModel = accessor.invokeGetArmorModelHook(entity, itemStack, slot, model);
-                Model armorTrimModel = elementus$getCatalystTrimModelHook(entity, itemStack, slot, parent);
-                var core = CatalystCoreUtil(itemStack).getCore().getBaseTexture(itemStack, entity, slot, null);
-
-                if (catalystArmorModel instanceof ICatalystArmorPostRenderer renderer)
-                    renderer.postRender(new ArmorRenderProperties(new ResourceLocation(core)), poseStack, bufferSource, entity, slot, packedLight, catalystArmorModel);
-                ArmorTrim.getTrim(entity.level().registryAccess(), itemStack).ifPresent((trim) -> catalyst$renderTrim(armorItem.getMaterial(), poseStack, bufferSource, packedLight, itemStack, trim, armorTrimModel));
-                if (itemStack.hasFoil()) accessor.invokeRenderGlint(poseStack, bufferSource, packedLight, catalystArmorModel);
-            }
-        }
-    }
-
-    @Unique
-    private void catalyst$renderTrim(ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack, ArmorTrim trim, Model model) {
-        if (getTrimVisibility(stack) < 2) {
-            TextureAtlasSprite sprite = armorTrimAtlas.getSprite(trim.outerTexture(armorMaterial));
-            VertexConsumer vertex = sprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
-            if (CatalystCoreUtil(stack).hasCore())  vertex = sprite.wrap(buffer.getBuffer(ERenderType.noShadingArmor(Sheets.ARMOR_TRIMS_SHEET)));
-            model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        }
-    }
-
-    @Unique
-    protected Model elementus$getCatalystTrimModelHook(LivingEntity entity, ItemStack itemStack, EquipmentSlot slot, HumanoidModel model) {
-        return EClient.getTrimArmorModel(entity, itemStack, slot, model);
-    }
-
-    @Inject(method = "getArmorModelHook", at = @At("RETURN"), cancellable = true, remap = false)
-    public void getArmorModelHook(T entity, ItemStack itemStack, EquipmentSlot slot, A model, CallbackInfoReturnable<Model> cir) {
-        if (itemStack.getItem() instanceof TestCatalystArmorItem) {
-            Model model1 = EClient.getArmorModel(entity, itemStack, slot, model);
-            cir.setReturnValue(model1);
-        }
-    }
-}
+//@Mixin(HumanoidArmorLayer.class)
+//public class HumanoidArmorLayerMixin<T extends LivingEntity, A extends HumanoidModel<T>> {
+//    // Credits to Xaidee of TeamGelena
+//
+//    @Shadow @Final private TextureAtlas armorTrimAtlas;
+//
+//    @Inject(method = "renderArmorPiece", at = @At("HEAD"), cancellable = true)
+//    public void renderCatalystArmor(PoseStack poseStack, MultiBufferSource bufferSource, LivingEntity entity, EquipmentSlot slot, int packedLight, HumanoidModel<? extends LivingEntity> model, CallbackInfo ci) {
+//        var accessor = (HumanoidArmorLayerAccessor) this;
+//        var self = (HumanoidArmorLayer) (Object) this;
+//
+//        ItemStack itemStack = entity.getItemBySlot(slot);
+//        Item item = itemStack.getItem();
+//        if (item instanceof TestCatalystArmorItem armorItem) {
+//            ci.cancel();
+//            if (armorItem.getEquipmentSlot() == slot) {
+//                var parent = (HumanoidModel) self.getParentModel();
+//                parent.copyPropertiesTo(model);
+//                accessor.invokeSetPartVisibility(model, slot);
+//                Model catalystArmorModel = accessor.invokeGetArmorModelHook(entity, itemStack, slot, model);
+//                Model armorTrimModel = elementus$getCatalystTrimModelHook(entity, itemStack, slot, parent);
+//                var core = CatalystCoreUtil(itemStack).getCore().getBaseTexture(itemStack, entity, slot, null);
+//
+//                if (catalystArmorModel instanceof ICatalystArmorPostRenderer renderer)
+//                    renderer.postRender(new ArmorRenderProperties(new ResourceLocation(core)), poseStack, bufferSource, entity, slot, packedLight, catalystArmorModel);
+//                ArmorTrim.getTrim(entity.level().registryAccess(), itemStack).ifPresent((trim) -> catalyst$renderTrim(armorItem.getMaterial(), poseStack, bufferSource, packedLight, itemStack, trim, armorTrimModel));
+//                if (itemStack.hasFoil()) accessor.invokeRenderGlint(poseStack, bufferSource, packedLight, catalystArmorModel);
+//            }
+//        }
+//    }
+//
+//    @Unique
+//    private void catalyst$renderTrim(ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack, ArmorTrim trim, Model model) {
+//        if (getTrimVisibility(stack) < 2) {
+//            TextureAtlasSprite sprite = armorTrimAtlas.getSprite(trim.outerTexture(armorMaterial));
+//            VertexConsumer vertex = sprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
+//            if (CatalystCoreUtil(stack).hasCore())  vertex = sprite.wrap(buffer.getBuffer(ERenderType.noShadingArmor(Sheets.ARMOR_TRIMS_SHEET)));
+//            model.renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+//        }
+//    }
+//
+//    @Unique
+//    protected Model elementus$getCatalystTrimModelHook(LivingEntity entity, ItemStack itemStack, EquipmentSlot slot, HumanoidModel model) {
+//        return EClient.getTrimArmorModel(entity, itemStack, slot, model);
+//    }
+//
+//    @Inject(method = "getArmorModelHook", at = @At("RETURN"), cancellable = true, remap = false)
+//    public void getArmorModelHook(T entity, ItemStack itemStack, EquipmentSlot slot, A model, CallbackInfoReturnable<Model> cir) {
+//        if (itemStack.getItem() instanceof TestCatalystArmorItem) {
+//            Model model1 = EClient.getArmorModel(entity, itemStack, slot, model);
+//            cir.setReturnValue(model1);
+//        }
+//    }
+//}

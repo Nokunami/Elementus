@@ -8,8 +8,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.catalystCore.ability.AbstractAbility;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.config.CatalystArmorConfig;
 import net.nokunami.elementus.config.EConfig;
 
@@ -29,7 +29,7 @@ public class AntiWarpAbility extends AbstractAbility {
 //    @Override public int getCooldown() { return cooldown; }
 
     @Override
-    public boolean castAbility(LivingEntity entity, Level level, AbilityData data) {
+    public boolean castAbility(LivingEntity entity, Level level, NewAbilityData data) {
         if (!level.isClientSide()) {
             level.playSound(null, entity, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 0.5F);
         }

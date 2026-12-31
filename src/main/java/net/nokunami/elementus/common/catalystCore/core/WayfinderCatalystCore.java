@@ -6,11 +6,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.nokunami.elementus.common.catalystCore.CatalystArmorAttributes;
-import net.nokunami.elementus.common.catalystCore.CatalystCoreAttributes;
+import net.nokunami.elementus.common.catalystCore.CatalystCoreProperties;
 
 public class WayfinderCatalystCore extends CatalystCore {
 
-    public WayfinderCatalystCore(CatalystCoreAttributes coreAttributes) {
+    public WayfinderCatalystCore(CatalystCoreProperties coreAttributes) {
         super(() -> new ItemStack(Items.COMPASS), ChatFormatting.LIGHT_PURPLE, CatalystArmorAttributes.wayfinder(), coreAttributes);
     }
 

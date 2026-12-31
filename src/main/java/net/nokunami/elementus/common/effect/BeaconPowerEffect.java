@@ -34,6 +34,7 @@ public class BeaconPowerEffect extends ModMobEffect implements IElementusMobEffe
 
     @Override public int getBonusDigSpeed() { return config.haste; }
     @Override public boolean hasDigSpeed() { return true; }
+    @Override public boolean fallProtection() { return true; }
 
     @SubscribeEvent
     public static void reduceDamage(LivingDamageEvent event) {

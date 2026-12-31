@@ -20,27 +20,27 @@ import java.util.Map;
 
 import static net.minecraft.world.item.enchantment.ThornsEnchantment.shouldHit;
 
-@Mixin(ThornsEnchantment.class)
-public class ThornsEnchantmentMixin {
+//@Mixin(ThornsEnchantment.class)
+//public class ThornsEnchantmentMixin {
 
-    @Inject(method = "doPostHurt", at = @At("HEAD"), cancellable = true)
-    private void E$doPostHurt(LivingEntity user, Entity attacker, int level, CallbackInfo ci) {
-        RandomSource randomsource = user.getRandom();
-        Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, user);
-        if (shouldHit(level, randomsource)) {
-            if (attacker != null) attacker.hurt(user.damageSources().thorns(user), E$getDamage(level, randomsource));
-
-            if (entry != null && !E$getDiarkriteItems(entry.getValue())) entry.getValue().hurtAndBreak(2, user, entity -> entity.broadcastBreakEvent(entry.getKey()));
-        }
-    }
-
-    @Unique
-    private static boolean E$getDiarkriteItems(ItemStack stack) {
-        return stack.getItem() instanceof TieredItem tieredItem && tieredItem.getTier().equals(ETiers.DIARKRITE);
-    }
-
-    @Unique
-    private static int E$getDamage(int pLevel, RandomSource pRandom) {
-        return pLevel > 10 ? pLevel - 10 : 1 + pRandom.nextInt(4);
-    }
-}
+//    @Inject(method = "doPostHurt", at = @At("HEAD"), cancellable = true)
+//    private void E$doPostHurt(LivingEntity user, Entity attacker, int level, CallbackInfo ci) {
+//        RandomSource randomsource = user.getRandom();
+//        Map.Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, user);
+//        if (shouldHit(level, randomsource)) {
+//            if (attacker != null) attacker.hurt(user.damageSources().thorns(user), E$getDamage(level, randomsource));
+//
+//            if (entry != null && !E$getDiarkriteItems(entry.getValue())) entry.getValue().hurtAndBreak(2, user, entity -> entity.broadcastBreakEvent(entry.getKey()));
+//        }
+//    }
+//
+//    @Unique
+//    private static boolean E$getDiarkriteItems(ItemStack stack) {
+//        return stack.getItem() instanceof TieredItem tieredItem && tieredItem.getTier().equals(ETiers.DIARKRITE);
+//    }
+//
+//    @Unique
+//    private static int E$getDamage(int pLevel, RandomSource pRandom) {
+//        return pLevel > 10 ? pLevel - 10 : 1 + pRandom.nextInt(4);
+//    }
+//}

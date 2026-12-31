@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.nokunami.elementus.common.capability.abilityData.AbilityData;
 import net.nokunami.elementus.common.catalystCore.ability.AbstractAbility;
+import net.nokunami.elementus.common.catalystCore.ability.rewrite.NewAbilityData;
 import net.nokunami.elementus.config.CatalystArmorConfig;
 import net.nokunami.elementus.config.EConfig;
 import net.nokunami.elementus.common.entity.MobUtil;
@@ -38,7 +38,7 @@ public class GroupTeleportAbility extends AbstractAbility {
     }
 
     @Override
-    public boolean castAbility(LivingEntity entity, Level level, AbilityData data) {
+    public boolean castAbility(LivingEntity entity, Level level, NewAbilityData data) {
         if (!level.isClientSide()) {
             double max = config.range;
             var hitResult = POVHitResult(level, entity, max, ClipContext.Fluid.NONE);

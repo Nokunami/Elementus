@@ -18,22 +18,22 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 import javax.annotation.Nullable;
 
-@Mixin(HumanoidArmorLayer.class)
-public interface HumanoidArmorLayerAccessor {
-    // Credits to Xaidee of TeamGelena, PssbleTrngle
-
-    @Invoker Model invokeGetArmorModelHook(LivingEntity entity, ItemStack itemStack, EquipmentSlot slot, HumanoidModel<? extends LivingEntity> model);
-
-    @Invoker void invokeRenderTrim(ArmorMaterial material, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorTrim trim, Model model, boolean p_289651_);
-
-    @Invoker void invokeSetPartVisibility(HumanoidModel<? extends LivingEntity> model, EquipmentSlot slot);
-
-    @Invoker boolean invokeUsesInnerModel(EquipmentSlot slot);
-
-
-    @Invoker ResourceLocation invokeGetArmorResource(Entity entity, ItemStack stack, EquipmentSlot slot, @Nullable String type);
-
-    @Invoker void invokeRenderModel(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorItem armorItem, Model model, boolean innerModel, float red, float green, float blue, ResourceLocation armorResource);
-
-    @Invoker void invokeRenderGlint(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Model model);
-}
+//@Mixin(HumanoidArmorLayer.class)
+//public interface HumanoidArmorLayerAccessor {
+//    // Credits to Xaidee of TeamGelena, PssbleTrngle
+//
+//    @Invoker Model invokeGetArmorModelHook(LivingEntity entity, ItemStack itemStack, EquipmentSlot slot, HumanoidModel<? extends LivingEntity> model);
+//
+//    @Invoker void invokeRenderTrim(ArmorMaterial material, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorTrim trim, Model model, boolean p_289651_);
+//
+//    @Invoker void invokeSetPartVisibility(HumanoidModel<? extends LivingEntity> model, EquipmentSlot slot);
+//
+//    @Invoker boolean invokeUsesInnerModel(EquipmentSlot slot);
+//
+//
+//    @Invoker ResourceLocation invokeGetArmorResource(Entity entity, ItemStack stack, EquipmentSlot slot, @Nullable String type);
+//
+//    @Invoker void invokeRenderModel(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorItem armorItem, Model model, boolean innerModel, float red, float green, float blue, ResourceLocation armorResource);
+//
+//    @Invoker void invokeRenderGlint(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Model model);
+//}

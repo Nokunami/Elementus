@@ -16,7 +16,7 @@ public class AbilityListSyncC2SPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             var player = ctx.get().getSender();
-            if (player != null) AbilityManager.sync(player, player.level());
+//            if (player != null) AbilityManager.sync(player, player.level());
         });
         ctx.get().setPacketHandled(true);
     }
