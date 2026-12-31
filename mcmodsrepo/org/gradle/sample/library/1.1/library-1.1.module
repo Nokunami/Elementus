@@ -1,0 +1,223 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.gradle.sample",
+    "module": "library",
+    "version": "1.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.1.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "library-1.1.jar",
+          "url": "library-1.1.jar",
+          "size": 4294276,
+          "sha512": "ba42b22c35fc18cb0b99b78b86230b8c6bc3d384f6630a02f503a092f3b6b95be4e393bac3a4602c1dfde36d77364ec15a0ac62e67ed0dc36333c00f2edd1f05",
+          "sha256": "b0c7949ab6e120f88cb71c9ee1ba92c81c722287a00421e718370dabc47c38e0",
+          "sha1": "ae88096a4c4d35f3643ad8432e7dbad0730606e6",
+          "md5": "5c69d1f7a9692bf1f8e6e6f443290dca"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "io.github.llamalad7",
+          "module": "mixinextras-forge",
+          "version": {
+            "requires": "0.5.0"
+          },
+          "attributes": {
+            "jarJarRange": "[0.5.0,)"
+          }
+        },
+        {
+          "group": "curse.maven",
+          "module": "item-nbt-viewer-514135",
+          "version": {
+            "strictly": "4578522_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "4578522_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "embeddium",
+          "version": {
+            "strictly": "UTbfe5d1_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "UTbfe5d1_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "ferrite-core",
+          "version": {
+            "strictly": "DG5Fn9Sz_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "DG5Fn9Sz_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "modernfix",
+          "version": {
+            "strictly": "LmgaF8pW_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "LmgaF8pW_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "software.bernie.geckolib",
+          "module": "geckolib-forge-1.20.1",
+          "version": {
+            "strictly": "4.4.2_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "4.4.2_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "dev.kosmx.player-anim",
+          "module": "player-animation-lib-forge",
+          "version": {
+            "strictly": "1.0.2-rc1+1.20_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "1.0.2-rc1+1.20_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "top.theillusivec4.curios",
+          "module": "curios-forge",
+          "version": {
+            "strictly": "5.14.1+1.20.1_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "5.14.1+1.20.1_mapped_parchment_2023.09.03-1.20.1"
+          },
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "curios-forge",
+              "type": "jar",
+              "extension": "jar",
+              "classifier": "api"
+            }
+          }
+        },
+        {
+          "group": "net.minecraftforge",
+          "module": "forge",
+          "version": {
+            "requires": "1.20.1-47.3.22_mapped_parchment_2023.09.03-1.20.1_at_9d683d25881be32042bd4289792e5470c5e1414e"
+          }
+        },
+        {
+          "group": "dev.emi",
+          "module": "emi-forge",
+          "version": {
+            "strictly": "1.1.19+1.20.1_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "1.1.19+1.20.1_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "mezz.jei",
+          "module": "jei-1.20.1-forge",
+          "version": {
+            "strictly": "15.20.0.106_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "15.20.0.106_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "jade",
+          "version": {
+            "strictly": "11.12.3+forge_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "11.12.3+forge_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "elytra-physics",
+          "version": {
+            "strictly": "2.1_mc1.19.3-1.20.4_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "2.1_mc1.19.3-1.20.4_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "top.theillusivec4.caelus",
+          "module": "caelus-forge",
+          "version": {
+            "strictly": "3.1.0+1.20_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "3.1.0+1.20_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "top.theillusivec4.curios",
+          "module": "curios-forge",
+          "version": {
+            "strictly": "5.14.1+1.20.1_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "5.14.1+1.20.1_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "curse.maven",
+          "module": "configured-457570",
+          "version": {
+            "strictly": "5180900_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "5180900_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "lionfish-api",
+          "version": {
+            "strictly": "2.4_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "2.4_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "io.redspace.ironsspellbooks",
+          "module": "irons_spellbooks",
+          "version": {
+            "strictly": "1.20.1-3.4.0_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "1.20.1-3.4.0_mapped_parchment_2023.09.03-1.20.1"
+          }
+        },
+        {
+          "group": "maven.modrinth",
+          "module": "l_enders-cataclysm",
+          "version": {
+            "strictly": "iEhAqVUZ_mapped_parchment_2023.09.03-1.20.1",
+            "requires": "iEhAqVUZ_mapped_parchment_2023.09.03-1.20.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "library-1.1.jar",
+          "url": "library-1.1.jar",
+          "size": 4294276,
+          "sha512": "ba42b22c35fc18cb0b99b78b86230b8c6bc3d384f6630a02f503a092f3b6b95be4e393bac3a4602c1dfde36d77364ec15a0ac62e67ed0dc36333c00f2edd1f05",
+          "sha256": "b0c7949ab6e120f88cb71c9ee1ba92c81c722287a00421e718370dabc47c38e0",
+          "sha1": "ae88096a4c4d35f3643ad8432e7dbad0730606e6",
+          "md5": "5c69d1f7a9692bf1f8e6e6f443290dca"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "#forge:needs_netherite_tools",
+      "required": false
+    }
+  ]
+}
